@@ -1,0 +1,631 @@
+{
+ "files": {
+  "officefloor": {
+   "checkpoints": 600,
+   "new_java_files_per_checkpoint": 1.0116666666666667,
+   "java_files_at_end": 2030,
+   "largest_java_file_kb": 14.64,
+   "existing_files_gone_back_into": 227,
+   "busiest": {
+    "path": "src/main/java/org/springframework/samples/petclinic/mapper/OwnerMapper.java",
+    "checkpoints": 253
+   },
+   "share_gone_back_into_at_four_or_fewer": 0.7841409691629956,
+   "three_busiest_share_of_returns": 0.4244459368703828
+  },
+  "spring": {
+   "checkpoints": 600,
+   "new_java_files_per_checkpoint": 0.175,
+   "java_files_at_end": 1003,
+   "largest_java_file_kb": 69.646,
+   "existing_files_gone_back_into": 66,
+   "busiest": {
+    "path": "src/main/java/org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1.java",
+    "checkpoints": 394
+   },
+   "share_gone_back_into_at_four_or_fewer": 0.803030303030303,
+   "three_busiest_share_of_returns": 0.7745383867832848
+  },
+  "gone_back_into_by_both": [
+   {
+    "file": "OwnerMapper.java",
+    "officefloor": 253,
+    "spring": 180
+   },
+   {
+    "file": "Owner.java",
+    "officefloor": 167,
+    "spring": 223
+   },
+   {
+    "file": "OwnerCreatedEvent.java",
+    "officefloor": 12,
+    "spring": 8
+   },
+   {
+    "file": "TelephoneNormalizer.java",
+    "officefloor": 4,
+    "spring": 15
+   },
+   {
+    "file": "OwnerIdentity.java",
+    "officefloor": 15,
+    "spring": 2
+   }
+  ]
+ },
+ "new_methods": {
+  "officefloor": {
+   "wired_functions": 303,
+   "injected_parameters_each": 2.0165016501650164,
+   "called_with_logic": 807,
+   "their_parameters": 826.0,
+   "values_callers_pass": 26.0,
+   "classes": 155,
+   "most": {
+    "class": "OwnerMapper",
+    "methods": 59
+   }
+  },
+  "spring": {
+   "wired_functions": 0,
+   "injected_parameters_each": null,
+   "called_with_logic": 696,
+   "their_parameters": 744.0,
+   "values_callers_pass": 149.0,
+   "classes": 75,
+   "most": {
+    "class": "OwnerRestControllerV1",
+    "methods": 268
+   }
+  }
+ },
+ "trodden_thirds": {
+  "officefloor": {
+   "all": 13.776666666666667,
+   "thirds": [
+    4.025,
+    15.015,
+    22.29
+   ]
+  },
+  "spring": {
+   "all": 21.291666666666668,
+   "thirds": [
+    6.665,
+    21.72,
+    35.49
+   ]
+  }
+ },
+ "injected_runs": {
+  "officefloor": {
+   "runs_into_existing_methods": 683,
+   "with_an_injected_binding": 2,
+   "bound": 351,
+   "bound_without_injected": 351,
+   "bound_at_the_class": 94,
+   "bound_at_the_class_without_injected": 92
+  },
+  "spring": {
+   "runs_into_existing_methods": 706,
+   "with_an_injected_binding": 100,
+   "bound": 662,
+   "bound_without_injected": 643,
+   "bound_at_the_class": 262,
+   "bound_at_the_class_without_injected": 180
+  }
+ },
+ "bound_new_methods": {
+  "officefloor": {
+   "new_methods_bound_at_the_class": 66,
+   "by_a_field_only": 19,
+   "by_a_call_only": 41,
+   "by_both": 6,
+   "bound_rows_new": 66,
+   "their_later_arrivals_at_the_method": 4.0,
+   "bound_rows_existing": 333,
+   "existing_later_arrivals_at_the_method": 91.0,
+   "values_new_ones_introduced": 193.0,
+   "later_arrivals_bound_to_those": 3.0,
+   "rows_with_an_arrival_bound_to_what_stood_by": 12,
+   "those_arrivals": 13.0,
+   "their_methods": {
+    "service": 12
+   }
+  },
+  "spring": {
+   "new_methods_bound_at_the_class": 286,
+   "by_a_field_only": 136,
+   "by_a_call_only": 85,
+   "by_both": 65,
+   "bound_rows_new": 286,
+   "their_later_arrivals_at_the_method": 34.0,
+   "bound_rows_existing": 628,
+   "existing_later_arrivals_at_the_method": 2405.0,
+   "values_new_ones_introduced": 825.0,
+   "later_arrivals_bound_to_those": 15.0,
+   "rows_with_an_arrival_bound_to_what_stood_by": 155,
+   "those_arrivals": 508.0,
+   "their_methods": {
+    "addOwner": 148,
+    "register": 2,
+    "updateOwner": 1
+   }
+  }
+ },
+ "alternatives_thirds": {
+  "officefloor": {
+   "rows": 322,
+   "domain_rows": 125,
+   "domain_thirds": [
+    11.0,
+    4.0285714285714285,
+    6.209302325581396
+   ],
+   "other_thirds": [
+    4.979166666666667,
+    11.830188679245284,
+    11.552083333333334
+   ],
+   "flow_methods_thirds": [
+    30.03846153846154,
+    37.60227272727273,
+    42.582417582417584
+   ]
+  },
+  "spring": {
+   "rows": 596,
+   "domain_rows": 386,
+   "domain_thirds": [
+    5.670212765957447,
+    8.069767441860465,
+    11.668711656441717
+   ],
+   "other_thirds": [
+    3.96,
+    12.346153846153847,
+    14.72289156626506
+   ],
+   "flow_methods_thirds": [
+    29.988165680473372,
+    53.80110497237569,
+    76.90650406504065
+   ]
+  }
+ },
+ "change_size": {},
+ "problem_hosts": {
+  "officefloor": {
+   "rows": 1895,
+   "most_problems_in_one_method": 58,
+   "arrivals_at_the_method": 296.0,
+   "in_methods_holding_several": 296.0,
+   "new_methods": {
+    "bindings": 0.060719640179910044,
+    "arrivals_per_later_checkpoint": 0.0031537387452453174
+   },
+   "existing_methods": {
+    "bindings": 1.0071301247771836,
+    "arrivals_per_later_checkpoint": 0.013804065924872417
+   },
+   "arrivals": {
+    "class": 1046.0,
+    "method": 296.0,
+    "lines": 318.0
+   },
+   "arrivals_a_row": {
+    "class": 0.5519788918205805,
+    "method": 0.15620052770448548,
+    "lines": 0.16781002638522427
+   },
+   "bound_rows": 399,
+   "arrivals_a_bound_row": {
+    "class": 0.8195488721804511,
+    "method": 0.23809523809523808
+   }
+  },
+  "spring": {
+   "rows": 1716,
+   "most_problems_in_one_method": 225,
+   "arrivals_at_the_method": 2535.0,
+   "in_methods_holding_several": 2535.0,
+   "new_methods": {
+    "bindings": 0.37093690248565964,
+    "arrivals_per_later_checkpoint": 0.0023462270133164237
+   },
+   "existing_methods": {
+    "bindings": 1.6925373134328359,
+    "arrivals_per_later_checkpoint": 0.1406526833171401
+   },
+   "arrivals": {
+    "class": 15973.0,
+    "method": 2535.0,
+    "lines": 125.0
+   },
+   "arrivals_a_row": {
+    "class": 9.308275058275058,
+    "method": 1.4772727272727273,
+    "lines": 0.07284382284382285
+   },
+   "bound_rows": 914,
+   "arrivals_a_bound_row": {
+    "class": 12.63676148796499,
+    "method": 2.6684901531728666
+   }
+  }
+ },
+ "bystanders": {
+  "officefloor": {
+   "runs": 683,
+   "bystanders": 1.5724743777452417,
+   "without_constants": 1.2708638360175695,
+   "thirds": [
+    1.7943262411347518,
+    1.5527638190954773,
+    1.4927113702623906
+   ],
+   "thirds_without_constants": [
+    1.6382978723404256,
+    1.2613065326633166,
+    1.1253644314868805
+   ],
+   "class_thirds": [
+    0.1702127659574468,
+    0.32160804020100503,
+    0.3965014577259475
+   ],
+   "method_thirds": [
+    1.624113475177305,
+    1.2311557788944723,
+    1.096209912536443
+   ],
+   "busiest_class": {
+    "place": "OwnerMapper",
+    "runs": 96,
+    "first": 0.0,
+    "last": 0.0
+   },
+   "busiest_method": {
+    "place": "AuditOwnerCreated service",
+    "runs": 63,
+    "first": 0.0,
+    "last": 1.0
+   }
+  },
+  "spring": {
+   "runs": 706,
+   "bystanders": 9.373937677053824,
+   "without_constants": 6.61756373937677,
+   "thirds": [
+    6.565217391304348,
+    9.640552995391705,
+    11.23049645390071
+   ],
+   "thirds_without_constants": [
+    5.855072463768116,
+    7.179723502304148,
+    6.74468085106383
+   ],
+   "class_thirds": [
+    4.7101449275362315,
+    7.608294930875576,
+    10.039007092198581
+   ],
+   "method_thirds": [
+    1.855072463768116,
+    2.032258064516129,
+    1.1914893617021276
+   ],
+   "busiest_class": {
+    "place": "OwnerRestControllerV1",
+    "runs": 838,
+    "first": 4.0,
+    "last": 16.0
+   },
+   "busiest_method": {
+    "place": "OwnerRestControllerV1 addOwner",
+    "runs": 268,
+    "first": 0.0,
+    "last": 9.0
+   }
+  }
+ },
+ "busiest_method": {
+  "officefloor": {
+   "method": "AuditOwnerCreated service",
+   "rows": 14,
+   "size": 5.928571428571429,
+   "cognitive": 0.19607843137254902,
+   "arrivals_per_100_later_checkpoints": 2.985074626865672
+  },
+  "spring": {
+   "method": "OwnerRestControllerV1 addOwner",
+   "rows": 221,
+   "size": 22.18099547511312,
+   "cognitive": 4.117647058823529,
+   "arrivals_per_100_later_checkpoints": 26.158480074142723
+  }
+ },
+ "class_rows": {
+  "rows": 2636,
+  "classes": 155,
+  "busiest": "Owner",
+  "busiest_rows": 766,
+  "busiest_share_of_arrivals": 0.11827380952380952,
+  "busiest_gini_first": 0.3704,
+  "busiest_gini_last": 0.545,
+  "gini_against_arrivals": {
+   "ValidateOwnerFields": -0.7408139165916677,
+   "Owner": 0.43759047944088164,
+   "ApplyOwner": -0.03030303030303031,
+   "OwnerMapper": 0.24009707029612667,
+   "AssignHouseholdId": -0.8838834764831843,
+   "AssignCustomerCode": 0.14516941974160602,
+   "AuditOwnerCreated": -0.26978444908765836,
+   "OwnerTelephone": -0.3922322702763681,
+   "OwnerIdentity": 0.35096947106327264,
+   "OwnerRegion": -0.8838834764831843,
+   "BuildOwner": 0.33618281258080684,
+   "DuplicateIdentityException": -0.40824829046386296,
+   "FlagPossibleDuplicate": -0.31622776601683794,
+   "AssignHousehold": 0.04334591397327553,
+   "EnsureUniqueHousehold": 0.37888646387826574,
+   "AssignPossibleDuplicate": 0.02364027144223251,
+   "AssignMembershipLevel": -0.3400680204068024,
+   "HouseholdId": 0.565685424949238,
+   "RequireOwnerFields": -0.7340913166591367,
+   "Locality": -0.7144683193623568,
+   "JdbcOwnerRepositoryImpl": 0.1,
+   "Telephones": -0.33333333333333337,
+   "TelephoneNormalizer": -0.18030971258148754,
+   "CheckOwnerHouseholdUnique": 0.35,
+   "CheckOwnerTelephoneUnique": 0.13927150363278892,
+   "MembershipLevel": 0.08971828323715349,
+   "RequireUniqueTelephone": -0.29957234475763905,
+   "RequireUniqueHousehold": 0.0,
+   "EnsureUniqueOwnerHousehold": -0.3042903097250923,
+   "Localities": -0.4214435654973066,
+   "MembershipLevels": -0.06536087320200026,
+   "OwnerRestControllerV1": -0.22818128781655508,
+   "ClinicServiceImpl": 0.5697891098207479,
+   "ExceptionControllerAdvice": 0.10988285843482166,
+   "LocalityResolver": -0.2719208523372475,
+   "EmailNormalizer": -0.30151134457776363,
+   "CityRegionResolver": -0.818181818181818,
+   "HouseholdResolver": 0.5085133809309825,
+   "OwnerRegistrar": 1.0,
+   "OwnerDerivations": -0.27604458558991246,
+   "IdentityKeyResolver": 0.2504897164340598
+  }
+ },
+ "fields_and_landings": {
+  "officefloor": {
+   "with_an_unbound_landing": 0.7800586510263929,
+   "without": 0.1484375,
+   "rank_correlation": 0.5978358532531933
+  },
+  "spring": {
+   "with_an_unbound_landing": 0.9589442815249267,
+   "without": 0.29411764705882354,
+   "rank_correlation": 0.5575089774751305
+  }
+ },
+ "junctions": {
+  "officefloor": {
+   "junction_share": [
+    0.2177,
+    0.2823
+   ],
+   "junction_share_injection_aware": [
+    0.2984,
+    0.4274
+   ]
+  },
+  "spring": {
+   "junction_share": [
+    0.3291,
+    0.3759
+   ],
+   "junction_share_injection_aware": [
+    0.3291,
+    0.3759
+   ]
+  }
+ },
+ "size_or_data_by_arm": {
+  "class": {
+   "officefloor": {
+    "n": 285,
+    "size_alone": {
+     "estimate": 0.642095436704214,
+     "se": 0.118928822949477,
+     "lower": 0.408999226999499,
+     "upper": 0.875191646408928,
+     "level": 0.95,
+     "p_greater": 3.35086944295674e-08,
+     "p_less": 0.999999966491306,
+     "irr": 1.90045900144425,
+     "irr_lower": 1.50531055687929,
+     "irr_upper": 2.39933507385883
+    },
+    "size": {
+     "estimate": 0.537892653152348,
+     "se": 0.124837616808455,
+     "lower": 0.293215420291964,
+     "upper": 0.782569886012733,
+     "level": 0.95,
+     "p_greater": 8.20941572141663e-06,
+     "p_less": 0.999991790584279,
+     "irr": 1.71239444817479,
+     "irr_lower": 1.34073158011342,
+     "irr_upper": 2.18708561029926
+    },
+    "bystanders": {
+     "estimate": 0.179201286433985,
+     "se": 0.0733899776384658,
+     "lower": 0.0353595734363917,
+     "upper": 0.323042999431577,
+     "level": 0.95,
+     "p_greater": 0.00730777129516108,
+     "p_less": 0.992692228704839,
+     "irr": 1.1962615111492,
+     "irr_lower": 1.03599215709436,
+     "irr_upper": 1.38132474580754
+    }
+   },
+   "spring": {
+    "n": 576,
+    "size_alone": {
+     "estimate": 0.592708035461021,
+     "se": 0.0284759114895226,
+     "lower": 0.536896274514606,
+     "upper": 0.648519796407435,
+     "level": 0.95,
+     "p_greater": 1.60381016777275e-96,
+     "p_less": 1,
+     "irr": 1.80888030070794,
+     "irr_lower": 1.71068910465225,
+     "irr_upper": 1.91270753603962
+    },
+    "size": {
+     "estimate": 0.949689762889804,
+     "se": 0.045362078572744,
+     "lower": 0.86078172262335,
+     "upper": 1.03859780315626,
+     "level": 0.95,
+     "p_greater": 1.26488957644776e-97,
+     "p_less": 1,
+     "irr": 2.58490760064395,
+     "irr_lower": 2.3650087521231,
+     "irr_upper": 2.82525267522522
+    },
+    "bystanders": {
+     "estimate": -0.012923247697789,
+     "se": 0.00652716721433179,
+     "lower": -0.0257162603589499,
+     "upper": -0.000130235036628063,
+     "level": 0.95,
+     "p_greater": 0.976143558027137,
+     "p_less": 0.0238564419728632,
+     "irr": 0.987159898907616,
+     "irr_lower": 0.974611586322021,
+     "irr_upper": 0.999869773443586
+    }
+   }
+  },
+  "method": {
+   "officefloor": {
+    "n": 343,
+    "size_alone": {
+     "estimate": 0.128070581426143,
+     "se": 0.205012563282422,
+     "lower": -0.273746658985643,
+     "upper": 0.52988782183793,
+     "level": 0.95,
+     "p_greater": 0.266085214296586,
+     "p_less": 0.733914785703414,
+     "irr": 1.13663322505995,
+     "irr_lower": 0.760524722961828,
+     "irr_upper": 1.69874173620392
+    },
+    "size": {
+     "estimate": 0.0855332175130581,
+     "se": 0.241287541490686,
+     "lower": -0.387381673726901,
+     "upper": 0.558448108753017,
+     "level": 0.95,
+     "p_greater": 0.361487095410474,
+     "p_less": 0.638512904589526,
+     "irr": 1.08929774450516,
+     "irr_lower": 0.67883195315448,
+     "irr_upper": 1.7479577540069
+    },
+    "bystanders": {
+     "estimate": 0.0371140484036335,
+     "se": 0.110326696021233,
+     "lower": -0.179122302331282,
+     "upper": 0.253350399138549,
+     "level": 0.95,
+     "p_greater": 0.36828411948372,
+     "p_less": 0.63171588051628,
+     "irr": 1.03781137481956,
+     "irr_lower": 0.836003647949263,
+     "irr_upper": 1.28833462909749
+    }
+   },
+   "spring": {
+    "n": 859,
+    "size_alone": {
+     "estimate": 1.22330505972767,
+     "se": 0.0766984768073559,
+     "lower": 1.07297880751617,
+     "upper": 1.37363131193916,
+     "level": 0.95,
+     "p_greater": 1.43512445030466e-57,
+     "p_less": 1,
+     "irr": 3.39840111162442,
+     "irr_lower": 2.92407680170675,
+     "irr_upper": 3.94966715947715
+    },
+    "size": {
+     "estimate": 1.53957221850062,
+     "se": 0.104007189540025,
+     "lower": 1.33572187286894,
+     "upper": 1.7434225641323,
+     "level": 0.95,
+     "p_greater": 7.05104245963544e-50,
+     "p_less": 1,
+     "irr": 4.66259527231018,
+     "irr_lower": 3.80274005072312,
+     "irr_upper": 5.71687635320622
+    },
+    "bystanders": {
+     "estimate": -0.147704774958419,
+     "se": 0.0301783214348861,
+     "lower": -0.206853198084668,
+     "upper": -0.0885563518321688,
+     "level": 0.95,
+     "p_greater": 0.999999506969378,
+     "p_less": 4.93030622259119e-07,
+     "irr": 0.862685763791324,
+     "irr_lower": 0.813139011590433,
+     "irr_upper": 0.915251533181976
+    }
+   }
+  }
+ },
+ "timing": {
+  "step4": {
+   "seconds": 4976.0,
+   "refits": 1000
+  },
+  "fits": {
+   "date": "2026-11-27T22:21:51Z",
+   "cores": 16,
+   "glmmTMB": "1.1.14",
+   "fits": [
+    {
+     "rows": 1800,
+     "seconds": 3.047
+    },
+    {
+     "rows": 15000,
+     "seconds": 14.243
+    },
+    {
+     "rows": 30000,
+     "seconds": 31.859
+    },
+    {
+     "rows": 200000,
+     "seconds": 224.909
+    },
+    {
+     "rows": 1000000,
+     "seconds": 1759.959
+    }
+   ]
+  }
+ }
+}

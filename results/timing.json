@@ -1,27 +1,27 @@
 {
-  "date": "2026-11-25T17:21:23Z",
+  "date": "2026-11-27T22:21:51Z",
   "cores": 16,
   "glmmTMB": "1.1.14",
   "fits": [
     {
       "rows": 1800,
-      "seconds": 1.637
+      "seconds": 3.047
     },
     {
       "rows": 15000,
-      "seconds": 12.468
+      "seconds": 14.243
     },
     {
       "rows": 30000,
-      "seconds": 28.185
+      "seconds": 31.859
     },
     {
       "rows": 200000,
-      "seconds": 212.954
+      "seconds": 224.909
     },
     {
       "rows": 1000000,
-      "seconds": 1680.691
+      "seconds": 1759.959
     }
   ]
 }

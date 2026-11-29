@@ -304,5 +304,7 @@ Checkpoint intercept in the model: H3 no, H4 no, H2_class no, H2_method no, H4_i
 
 Versions: {"R": "R version 4.5.2 (2025-10-31)", "glmmTMB": "1.1.14", "TMB": "1.9.19"}. Seed 20261116.
 
+Registered files changed since `plan-v1` (amendments, PLAN.md §9): none.
+
 | Arm | Run | Chain | Commit |
 |---|---|---|---|

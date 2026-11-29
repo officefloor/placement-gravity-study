@@ -398,20 +398,20 @@ Every figure PLAN.md quotes that REPORT.md does not print, made by the report fr
 §5 and §6: how long the analysis took on this analysis, and one model fit by the size of the data on this machine (step 02, ``results/timing.json``).
 
 - step4:
-  - seconds: 56.4
+  - seconds: 50.9
   - refits: 1000
 - fits:
-  - date: 2026-11-25T17:21:23Z
+  - date: 2026-11-27T22:21:51Z
   - cores: 16
   - glmmTMB: 1.1.14
   - fits:
     - rows: 1800
-    - seconds: 1.64
+    - seconds: 3.05
     - rows: 15000
-    - seconds: 12.5
+    - seconds: 14.2
     - rows: 30000
-    - seconds: 28.2
+    - seconds: 31.9
     - rows: 200000
-    - seconds: 213
+    - seconds: 225
     - rows: 1000000
-    - seconds: 1,681
+    - seconds: 1,760
