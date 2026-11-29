@@ -619,6 +619,28 @@ if (!is.null(h2)) {
   }
   if (isFALSE(spec$problem_fixed)) for (lev in c("class", "method"))
     res$H2[[paste0("reuse_", lev)]] <- list(required = FALSE, note = "a history: its arms do not solve the same problems")
+  # Edit or addition (29 November 2026, PLAN.md 4.4, 9 row 133; reported beside H2, not decided on):
+  # H2's arm contrast at the method read on the later intrusions that edited the earlier problem's
+  # own lines alone, and on those that added beside them alone; Wald, so that no other model's
+  # resamples move. Not read where step 04 did not split them.
+  if (!isFALSE(spec$problem_fixed) && multi(as.character(h2$arm)) &&
+      "uses_core_method_edit" %in% names(h2) && any(!is.na(h2$uses_core_method_edit))) {
+    for (kind in c("edit", "addition")) {
+      long <- core_long(h2[!is.na(h2$uses_core_method_edit), ], "method")
+      long <- if (is.null(long)) NULL else
+        long[long$core == 1 & as.character(long$arm) %in% c(spec$methods_arm, spec$function_arm), ]
+      if (is.null(long) || nrow(long) == 0 || !multi(as.character(long$arm))) {
+        res$reported[[paste0("H2_reuse_method_", kind)]] <- list(error = "no core to compare")
+        next
+      }
+      long$uses <- long[[paste0("uses_core_method_", kind)]]
+      long$arm <- droplevels(long$arm)
+      uses <- as.list(tapply(long$uses, as.character(long$arm), sum))
+      res$reported[[paste0("H2_reuse_method_", kind)]] <- if (any(unlist(uses) == 0))
+        list(error = paste("no core use by", kind, "in an arm"), uses = uses) else
+        c(irr(wald(fit_cp(base(long, "uses"), long, nb)$fit, FARM)), list(uses = uses))
+    }
+  }
   # any later change, bound or not (as first built), reported
   for (lev in c("class", "method")) {
     res$reported[[paste0("bindings_any_change_", lev)]] <- irr(wald(fit_cp(
@@ -1364,6 +1386,42 @@ if (identical(spec$contrast, "no-injection") && !is.null(h3) && nrow(h3) > 0) {
                    runs = as.list(table(as.character(d9$arm))))
   } else {
     res$H9 <- list(bindings = list(error = "no run into an existing method in one arm"))
+  }
+}
+
+# ---------------------------------------------------------------- H10: collapse
+# Added 29 November 2026 (PLAN.md §2, §5, 9 row 132; the author's), secondary. Per placement forced
+# at the class (H1's) that has a seed before it (the class that had taken the most forced placements
+# in the chain before this checkpoint; h10.csv), whether it falls into the seed: a binomial mixed
+# model (logit) on the arm, the checkpoint index centred at the middle of the stream and scaled to
+# its length, and their interaction, with the front end where there is more than one and the
+# chain's intercept. The arm term (the function arm's odds of falling in half-way through) and the
+# interaction both below 1, from one cluster bootstrap. Not testable where either arm has fewer than
+# 20 such placements, or on a history. Fitted after every other model, so that no resample drawn
+# before the amendment moves.
+H10_FLOOR <- 20
+hc <- read("h10.csv")
+if (isFALSE(spec$problem_fixed)) {
+  res$H10 <- list(not_applicable = TRUE)
+} else if (is.null(hc) || nrow(hc) == 0) {
+  res$H10 <- list(not_testable = TRUE, note = "no forced placement with a seed before it", n = list())
+} else {
+  hc <- hc[as.character(hc$arm) %in% c(spec$methods_arm, spec$function_arm), ]
+  n10 <- as.list(table(factor(as.character(hc$arm), levels = c(spec$methods_arm, spec$function_arm))))
+  share10 <- as.list(tapply(hc$falls_in, as.character(hc$arm), mean))
+  if (min(unlist(n10)) < H10_FLOOR) {
+    res$H10 <- list(not_testable = TRUE, note = paste("fewer than", H10_FLOOR, "forced placements with a seed in an arm"),
+                    n = n10, share = share10, floor = H10_FLOOR)
+  } else {
+    hc$arm <- droplevels(as_arm(as.character(hc$arm)))
+    hc$cp_c <- (hc$cp - (max(spec$checkpoints, 1) + 1) / 2) / max(spec$checkpoints - 1, 1)
+    f10 <- as.formula(paste0("falls_in ~ cp_c * arm", if (multi(hc$frontend)) " + frontend" else "",
+                             " + (1 | chain_id)"))
+    m10 <- fit_or_error(glmmTMB(f10, data = hc, family = binomial()))
+    T10 <- paste0("cp_c:", FARM)
+    b10 <- boot_irrs(m10, f10, hc, binomial(), c(FARM, T10))
+    res$H10 <- list(arm = b10[[FARM]], trend = b10[[T10]], n = n10, share = share10, floor = H10_FLOOR,
+                    family = "binomial", methods_rise = irr(wald(m10, "cp_c")))
   }
 }
 

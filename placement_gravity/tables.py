@@ -953,7 +953,11 @@ def outcome_rows(arm: str, chain: str, hosts: list[dict], streamed: dict[int, di
     not one it can be said to have drawn others into. ``*_any`` count any later change, bound or not. The
     problem's **own lines** (``intrusion_lines``, with ``followed`` from ``lines.follow``) are for
     information: a later checkpoint that edits or removes one of them, or inserts between them, is
-    changing the problem more than the placement.
+    changing the problem more than the placement. On the same footing each later intrusion at the
+    method is an **edit** (it touched k's own lines) or an **addition** (it did not):
+    ``intrusion_method_edit``, ``intrusion_method_addition``, and the uses of the core and the
+    periphery in each (``uses_core_method_edit`` ...; PLAN.md §4.4 *Edit or addition*, 9 row 133).
+    None where the lines were not followed.
 
     **Drawn in by what stood by** (H2): ``bystanders_class`` and ``bystanders_method`` are the
     pre-existing fields of the class and values of the method that stood by when the problem's code
@@ -1085,15 +1089,28 @@ def outcome_rows(arm: str, chain: str, hosts: list[dict], streamed: dict[int, di
         count = lambda js, uses, key, values: sum(len(uses.get((key, j), set()) & values) for j in js)
         count_c = lambda js, values: sum(len(u & values) for j in js for u in uses_c_hosts.get((c, j), []))
         mine = {"own_lines": None, "own_present": None, "own_lost": None, "own_touches": None,
-               "own_declared": None, "own_crossed": None, "intrusion_lines": None}
+               "own_declared": None, "own_crossed": None, "intrusion_lines": None,
+               "intrusion_method_edit": None, "intrusion_method_addition": None,
+               "uses_core_method_edit": None, "uses_core_method_addition": None,
+               "uses_periphery_method_edit": None, "uses_periphery_method_addition": None}
         if followed is not None:
             f = followed.get((k, h["type"], h.get("signature")),
                              {"placed": 0, "touched": set(), "present": 0, "lost": 0})
             ot = sorted(j for j in f["touched"] if j > k)
             od, oc, oi = split(ot, k)
+            # edit or addition (PLAN.md 4.4, 29 November 2026, 9 row 133): a later intrusion into the
+            # method that changed or removed one of k's own lines, or inserted between them, is an
+            # edit (k's logic changing); any other is an addition (code gathering beside k's)
+            edits = [j for j in intr_m if j in f["touched"]]
+            adds = [j for j in intr_m if j not in f["touched"]]
             mine = {"own_lines": f["placed"], "own_present": f["present"], "own_lost": f["lost"],
                    "own_touches": len(ot), "own_declared": od, "own_crossed": oc,
-                   "intrusion_lines": oi}
+                   "intrusion_lines": oi,
+                   "intrusion_method_edit": len(edits), "intrusion_method_addition": len(adds),
+                   "uses_core_method_edit": count(edits, uses_m, i, core_m),
+                   "uses_core_method_addition": count(adds, uses_m, i, core_m),
+                   "uses_periphery_method_edit": count(edits, uses_m, i, peri_m),
+                   "uses_periphery_method_addition": count(adds, uses_m, i, peri_m)}
         rows.append({
             "arm": arm, "chain": chain, "cp": k, "identity": i,
             "identity_source": "codetracker" if i.startswith("ct:") else "instrument",

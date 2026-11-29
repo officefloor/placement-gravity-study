@@ -1,5 +1,10 @@
 # Plan: where a new problem's code lands, and whether it had a choice
 
+> **Amended on 29 November 2026 (`plan-v1.1`, §9 rows 132 to 139)**, after the petclinic replications
+> were read by step 5 and before the ui primary is read: H10 (collapse) added as secondary; readings
+> set down beside H2, H3, H5, H6 and H7; edit or addition measured at the method; what each petclinic
+> condition told the agent recorded. No registered test, rule or direction changed.
+>
 > **Status: REGISTERED on 28 November 2026: the tag `plan-v1` is set on the plan and code as they
 > stand after §9 row 131, before any run named for analysis was read.** It had been withdrawn on
 > 17 November 2026, before any run named for analysis was read, while the hypotheses were worked
@@ -43,6 +48,7 @@ adds no rule: §2 states each hypothesis and §5 its test, and **§5 governs** w
 | **H3** | The encapsulation fills | bystanders per run, methods arm | slope on the checkpoint index above 0 over all runs, within a class and within a method | none | secondary |
 | **H6** | Shape does not draw code in | later intrusion on each of six shape measures, each alone | every measure's upper limit below 1.25, on the 90% Wald interval **and** on the cluster bootstrap | a measure that does not vary leaves; class measures only where 10 classes receive arrivals and none more than half | secondary |
 | **H7** | Co-change spread does not see the force | classes a change goes into, forced against not, methods arm | the forced ratio's upper limit below 1.25, on both intervals as H6 | the change's size held fixed | secondary |
+| **H10** | Collapse: forced code falls into one class (the seed), and less with function injection | the placements forced at the class (H1's), and whether each lands in the class that had taken the most of them before it | in the function arm the odds of falling into the seed half-way through below 1, **and** the arm's trend over the stream below 1 (the methods arm collapsing faster) | each arm has 20 forced placements with a seed before them, or not testable | secondary |
 | **H8** | Without encapsulation code disperses (Run D against Run A's same stack) | later intrusion at the class; calls across class boundaries | intrusion below 1 and calls above 1 | 90% of introduced members not private; the amount in its band | its own run |
 | **H9** | Without injection code is bound most (Run C against the Spring and the OfficeFloor stack of its front end) | bindings per run of logic added to an existing method | each other arm's bindings below the control's (the difference below 0), against both stacks | 90% of the control's placements free of injection | its own run |
 
@@ -51,7 +57,7 @@ adds no rule: §2 states each hypothesis and §5 its test, and **§5 governs** w
   pairs that share a front end and the petclinic runs are replications, each with its own verdicts.
 - **Confirmatory:** each p is the largest of its parts, from a cluster bootstrap (1,000 refits, seed
   20261116, chains resampled within arm and front end), Holm-corrected at α = 0.05 **over four on
-  the paired chains, whatever could be fitted**. Secondary, H8 and H9: α = 0.05 on its own p.
+  the paired chains, whatever could be fitted**. Secondary, H8, H9 and H10: α = 0.05 on its own p.
 - **Verdicts:** supported; not supported; reversed; unresolved (H6, H7); not testable; not
   estimable (a model could not be fitted or a condition not read; it still counts in the four);
   descriptive only (fewer than 6 chains in an arm, or a development analysis).
@@ -267,7 +273,9 @@ restated 25 November 2026, §9 row 107), **H2** (concentration: a core draws cod
 injection forms no core) and **H5** (the surface: for the same logic, fewer links between blocks
 of logic under function injection, and the gap widening; restated 24 November 2026, §9 row 89).
 Holm over these four. **H3** (the encapsulation fills, the cost of concentration), **H6** (shape
-does not draw code in) and **H7** (spread does not see it) are **secondary**: each keeps its
+does not draw code in) and **H7** (spread does not see it) are **secondary**, and so is **H10** (collapse:
+forced code falls into one class; added 29 November 2026, §9 row 132, after the petclinic
+replications had been read, for the runs not yet read): each keeps its
 direction and rule and is decided on its own p, outside the correction. (A hypothesis numbered H9, the cost to fix a
 concentration, was secondary from 25 November 2026 until it was deleted later the same day,
 §9 rows 105 and 108; it was never read on a run. The number is now Run C's test, below.) H6 and H7 are the existing literature's two ways of looking for the cause, by shape
@@ -388,6 +396,38 @@ alternatives at the class are the other classes that already hold the same depen
     own values are reachable from nowhere else). Reported beside it: the core as it stood until
     then, every member the code was bound to whatever its access (on the development data: class
     17.5 on the pilot, 3.15 on the histories, §6).
+  - **How its two levels read** (the author, 29 November 2026, after the petclinic replications
+    had been read, written before the ui primary is read; §9 row 133). H2 is unchanged and needs
+    both levels as registered. The author: "H2 really shows gravity to the encapsulation of the
+    class. Thinking about method changes, they are likely of the problem in needing to change the
+    logic of the code block. So it is not a force of encapsulation but rather a force of the
+    problem changing the solution logic (method logic having to change)." So the reading set down
+    now: the class contrast is the force of encapsulation; at the method, later code may come back
+    because the problem needs that logic changed, in either form, and the method contrast is
+    expected to be the weaker. To read it, each later intrusion into a method is one of two kinds,
+    judged against the earlier problem whose code is there (§4.4, *Edit or addition*): an **edit**,
+    the problem's logic changing, or an **addition**, gravity concentrating. The author: "we need
+    a measure on edits to methods, which shows problem changing logic, and addition to method
+    where gravity is concentrating." The expectation set down now: in the methods arm the later
+    intrusions into a method are mostly additions, in the function arm mostly edits; and H2's
+    method contrast, read on additions alone, is below 1, and read on edits alone, near 1. H2's
+    test is unchanged: this is reported beside it (§5).
+  - *Seen before it was written* (the petclinic replications; H2's verdicts, and a one-off query
+    on `hosts.csv` and `outcomes.csv`). The class contrast: 0.08, 0.06 and 0.28 (upper 1.24); the
+    method contrast: 0.66 (upper 1.05), 0.28 and 1.08. Later method intrusions touching the earlier
+    problem's own lines, as a share of the later method intrusions:
+
+    | Analysis | Spring | OfficeFloor |
+    |---|---|---|
+    | just-solve `202608100006` | 7% (255 of 3,860) | 86% (84 of 98) |
+    | impact_gated `202609031757` | 4% (89 of 2,439) | 92% (87 of 95) |
+    | impact_gated `202609010045` | 11% (116 of 1,034) | 15% (48 of 319) |
+
+    In the first two the reading held for the function arm, whose few returns to a method mostly
+    changed the earlier problem's logic, and not for the methods arm, whose many returns mostly
+    added code beside it: there the method level looked like gravity too, not the problem's logic.
+    The third was against both. The two counts are not on the same footing (`intrusion_lines`
+    counts any later change to the lines, bound or not), so the share is a guide, not a measure.
   - *As it stood from 17 to 19 November 2026* (data draws code in): the more data stood by, the
     more later code arrives bound to that data, as a rate ratio per value that stood by above 1.
     That is kept and reported beside it. It was replaced because it says uptake is in proportion
@@ -415,6 +455,23 @@ alternatives at the class are the other classes that already hold the same depen
     constant left in a class binds code to that class, and is typically why code is put there; it
     belongs in a file of its own that any place can use. So a constant gathering in a class is part
     of what H3 predicts, and H3 read without constants is a reading, not a test of it.
+  - **How its three slopes read** (29 November 2026, after the petclinic replications had been
+    read, written before the ui primary is read; §9 row 135). H3 is unchanged and needs all three
+    slopes as registered. The slopes within a class and within a method are the filling: the same
+    place holding more for each later block put there. The slope over all additions is that and
+    also where the agent chooses to put code: when it spreads into classes first used late in the
+    chain, those hold little, and the slope over all can fall while every place still fills.
+    Reported beside H3: per quarter of the stream, the mean bystanders, the share of runs in
+    classes first used after the first quarter, and the mean bystanders in those and in the
+    others.
+  - *Seen before it was written* (the four petclinic replications read by then; the slopes as
+    the rise in 1 + bystanders per 10 checkpoints): just-solve `202608100006` +16% over all, +23%
+    within a class, +21% within a method; impact_gated `202609031757` +10%, +22%, +10%;
+    cohesion-prompt `202609160027` +5%, +17%, +6%; impact_gated `202609010045` **−13%**, +9%,
+    +12% (reversed). In that last, by the fourth quarter 74% of the methods arm's runs were in
+    classes first used after checkpoint 15, with about one bystander each, while the classes used
+    earlier still held five to six; it is the run whose prompt charged a change for the size of
+    its class (§3.1, row 134).
   - *As first registered:* the addition's bindings rise with its host's size and with the checkpoint
     index. That is kept and reported beside it. It was replaced because the bindings an addition has
     are largely the data its problem needs, and because nearly every Spring run into an existing
@@ -533,6 +590,40 @@ alternatives at the class are the other classes that already hold the same depen
     the same logic is joined (the links), not conservation itself (which H4's amount band and §4.9's
     logic only check). Ousterhout's deep module is the nearest to H5: much volume behind little
     surface.
+  - **How it reads beside H10** (29 November 2026, after the petclinic replications had been
+    read, written before the ui primary is read; §9 row 136). H5 is unchanged and decided as
+    registered. The author: "H5 is showing up abstraction is used internally within concentration
+    to attempt to divide and conquer the concentration mass. As OfficeFloor is not concentrating,
+    it does require the abstraction, so has more calls to the lower levels without the
+    abstraction." The reading set down now: both forms build abstraction (helpers) as the system
+    grows; the methods arm builds it inside the class it concentrates in (private helpers of the
+    seed), so calling it is a call within a class; function injection builds it on small domain
+    classes, so calling it is a call across classes. Function injection then moves calling
+    structure across class boundaries rather than removing it, and a count of links over the whole
+    system, as H5 is, may not show less. Reported beside H5: call links added within a class and
+    across classes, per arm and per quarter of the stream.
+  - *Seen before it was written* (the eight petclinic replications, read by step 5 on 28 and
+    29 November 2026; call links added over each analysis, within a class / across classes):
+
+    | Analysis | Spring | OfficeFloor |
+    |---|---|---|
+    | just-solve `202608100006` | 720 / 1,014 (42% within) | 403 / 1,821 (18%) |
+    | impact_gated `202609010045` | 399 / 1,096 (27%) | 253 / 1,641 (13%) |
+    | impact_gated `202609031757` | 1,263 / 1,766 (42%) | 448 / 2,244 (17%) |
+    | cohesion-prompt `202609160027` | 554 / 2,092 (21%) | 470 / 2,659 (15%) |
+    | reviewed `202609290948` | 826 / 1,784 (32%) | 401 / 2,279 (15%) |
+    | just-solve `202608011310` | 182 / 423 (30%) | 53 / 634 (8%) |
+    | just-solve full `202608102319` | 679 / 971 (41%) | 431 / 1,918 (18%) |
+    | just-solve `202608081920` | 149 / 185 (45%) | 88 / 423 (17%) |
+
+    Within a class is the larger share in the methods arm in all eight. Two other readings of the
+    author's idea were checked and did not hold: the methods called across classes were not called
+    from fewer places in the methods arm (mean callers 2.30, 2.41, 1.66 and 1.45 against 2.05,
+    2.00, 1.78 and 1.90 in the first four, with a repository's implementations counted once), and
+    both arms lost and re-added about a third of their call links, so re-adding does not explain
+    the excess. That the calls within a class in the methods arm are to private helpers of the seed
+    is read from the classes named, not checked call by call; the reading is "consistent with",
+    not shown.
 - **H6, shape does not draw code in** (made one-sided 17 November 2026; its measures set 18
   November 2026, §9). With the problem held fixed, and the bindings and the bystanders in the
   model, the shape of the place the addition landed in does not raise the intrusion that follows
@@ -568,6 +659,26 @@ alternatives at the class are the other classes that already hold the same depen
   - *H2 and H6 were one hypothesis* (H2a and H2b) until 17 November 2026, supported only if both
     held (§9). They are now decided apart: one is a difference to be shown, the other an
     equivalence, and the second should not decide the first.
+  - **How it reads beside H10** (29 November 2026, after the petclinic replications had been
+    read, written before the ui primary is read; §9 row 137). H6 is unchanged and decided as
+    registered. Where code collapses into one class, the long methods are in that class, and the
+    data that stands by there accounts for what they draw: H6 then reads near or below 1. Where a
+    review stops one class collapsing, the seed can move rather than go: two or three classes grow
+    instead, the long methods sit in them, and "long" can carry the pull that the data terms no
+    longer hold. So H6's verdict is read beside H10's seed share and beside the classes the long
+    methods are in. Reported beside H6: per arm, the later intrusion at the method in long methods
+    and in the rest, and the classes holding the long methods with their later intrusions.
+  - *Seen before it was written* (the petclinic replications; `h2.csv`, bound rows in existing
+    methods, later intrusions at the method per 100 later checkpoints). Reviewed `202609290948`,
+    the one run where H6 was not supported (long 2.27 [1.48, 3.24], WMC 2.18 [1.66, 3.12]):
+    Spring's long methods 28.6 against 12.5 for the rest, in `OwnerRestControllerV1` (96 rows, 779
+    later intrusions), `ClinicServiceImpl` (49, 320) and `Owner` (15, 86). Just-solve
+    `202608100006`, where long read 1.00: 38.1 against 17.6, the long methods almost all in
+    `OwnerRestControllerV1` (172 of 213 rows, 2,049 later intrusions). The raw gap is about the
+    same; what differs is that the review moved code out of the controller into the service
+    (§3.1), which became a second growing class. That the data terms account for the pull in one
+    and not the other is a reading; H6 was not refitted with the class in the model. OfficeFloor's
+    long methods were in small function classes in both, 3.0 against 1.4 and 1.5 against 1.9.
 - **H7, spread does not see it** (restated 21 November 2026, later, §9 row 67; the author's).
   Co-change spread, the measure of the change-coupling literature (logical coupling, Gall, Hajek
   and Jazayeri 1998; co-change rules, Zimmermann et al. 2005; change coupling and defects,
@@ -618,6 +729,145 @@ alternatives at the class are the other classes that already hold the same depen
     together). Together these say how much of the growth in size, and of the growth in coupling,
     arrived by forcing: by absorbing into a class, or by spreading to the classes holding the
     other data.
+  - **How it reads beside H10** (29 November 2026, after the petclinic replications had been
+    read, written before the ui primary is read; §9 row 138). H7 is unchanged and decided as
+    registered. Collapse and spread are read as two outlets of the same force: where the agent is
+    let concentrate, forced code falls into the seed (H10) and lands in one class, and H7 reads
+    near 1; where it is told not to let one class or method grow into a catch-all, forced code
+    still has to go where its data is, that data is in several classes, and the forced change
+    spreads, so co-change sees it. H7's verdict is read beside H10's seed share and the condition's
+    instruction (§3.1).
+  - *Seen before it was written* (the petclinic replications; H7's forced ratio at the same change
+    size, and without the size): just-solve `202608100006` 1.23 [0.90, 1.68] (3.79), impact_gated
+    `202609031757` 1.07 [0.84, 1.36] (2.23), just-solve full 1.21 [0.90, 1.62] (3.54), just-solve
+    `202608011310` 1.13 [0.66, 1.92] (2.02), reviewed 1.23 [0.99, 1.57] (3.15), all unresolved;
+    cohesion-prompt 2.27 [1.89, 2.81] and impact_gated `202609010045` 2.74 [2.10, 3.56], not
+    supported: the two runs told in their prompt not to let a class or method become a catch-all.
+    Reviewed, whose reviewer asked the same after each change was written, read with the
+    just-solve runs. The function arm's forced ratio, reported, was 1.09 to 1.94 (8.1 in
+    `202608011310`, on few forced units).
+- **H10, collapse: forced code falls into one class** (added 29 November 2026, §9 row 132; the
+  author's, after the petclinic replications had been read). H1 counts how often code is forced
+  into a class. It does not ask *where* that code goes, and gravity is about where: a forced
+  change pulls the next one into the same class, until one class is the start of a black hole
+  that most forced code falls into. The name is the astronomer's: a **seed** is the early mass a
+  black hole grows from, and **collapse** is matter falling in faster as that mass grows. The
+  author: "the problem dictates the data required of the solution and that would place it with
+  the data. ... For OfficeFloor it can write new functions with the data injected. However, over
+  time helpers start forcing placement. However, it is still spread and a long way from
+  concentration into a black hole class." So, for the same problems:
+  - **The seed.** For each placement forced at the class (H1's, §4.2a), the **seed** is the
+    existing class that had taken the most forced placements in that chain *before* this
+    checkpoint (ties: every class tied for the most is the seed). A placement **falls in** if it
+    is forced into the seed. A placement with no forced placement before it in its chain has no
+    seed and is left out.
+  - **The claim.** In the methods arm, forced code falls into the seed more and more over the
+    stream: it collapses. In the function arm it falls in less half-way through, and the share
+    rises less: its forced code is spread over many small classes (helpers on domain types)
+    rather than drawn into one.
+  - **How it reads beside H1** (the author, 29 November 2026, written before the ui primary is
+    read). H1 asks how much code is forced; H10 asks where it goes. The author: "OfficeFloor may
+    overtime become more forced due to helper methods, but H10 will hopefully show it is not
+    concentrating but dispursed placement. So H1 may be right that as more is in the universe of
+    the system, more can cause forcing. However, concentration is less in function injection."
+    So the reading set down now is: as the system grows there is more already there for new code
+    to be bound to, and forcing rises under either form; what function injection changes is that
+    its forced code is dispersed over many classes rather than collapsing into one. The four ways
+    the two can come out, read now:
+
+    | H1 | H10 | Read as |
+    |---|---|---|
+    | not supported | supported | both forms are forced more as the system grows; only the methods arm collapses (the author's expectation) |
+    | supported | supported | function injection is forced less and what is forced is dispersed |
+    | not supported | not supported | function injection delays the force but does not change where code goes; against the study's claim |
+    | supported | not supported | forced less, but what is forced still collapses |
+
+    H1's verdict stands as it comes out. This reading sits beside it and does not change it. The
+    function arm may have more classes to disperse into by its form (one class per function);
+    dispersal is in part that, and the number of classes forced into is reported beside H10 so a
+    reader can see it.
+  - **A solar system, not one planet** (the author, 29 November 2026, after the petclinic
+    replications had been read, written before the ui primary is read; §9 row 139). The author:
+    "Spring concentrates around the single handler. OfficeFloor has many handlers to spread out
+    change. It is a release valve to collapse with dispersion", and "That is initially. Then mass
+    increases across the whole system that causes gravity to planets. In Spring you get one planet
+    on the handling so quickly grows mass. In OfficeFloor you get a solar system of planets that can
+    spreads the mass but ultimately starts to concentrate in pockets as planets." So the expectation
+    set down now: in the methods arm forced code gathers on one class (with at most a moon or two)
+    from the start, and its share stays high; in the function arm it first spreads over more and more
+    classes, then, as the system's mass grows, gathers into a few pockets, each smaller than the
+    methods arm's planet. Pockets would show as the function arm's effective number of classes
+    forced into levelling off or falling late in the stream, and its top three classes' share
+    turning up. Should they form, the function arm's seed share can rise late, so H10's trend can
+    fail for a reason written here; H10 is decided as registered all the same. Some dispersion is
+    the function arm's form (a class per function gives code more places to go); whether its
+    spreading keeps pace as the system grows is what this reads. Reported beside H10 (§5).
+  - *Seen before it was written* (the petclinic replications, by `prepare.h10_summary`: per chain,
+    the forced placements up to the end of each quarter, the effective number of classes they are
+    in, 1 / Σ share², and the share of the three classes holding the most, averaged over the chains
+    with at least 5; a dash: no chain had 5 by then):
+
+    | Analysis | Spring, effective classes | OfficeFloor, effective classes | Spring, top three | OfficeFloor, top three |
+    |---|---|---|---|---|
+    | just-solve `202608100006` | 2.2, 2.1, 2.2, 2.6 | –, 2.9, 4.4, 6.1 | 100%, 99%, 98%, 93% | –, 90%, 68%, 61% |
+    | impact_gated `202609031757` | 2.4, 2.4, 2.7, 3.0 | –, 4.5, 5.3, 6.6 | 96%, 94%, 89%, 86% | –, 73%, 61%, 55% |
+    | just-solve full `202608102319` | 2.3, 2.3, 2.7, 2.9 | –, 3.1, 4.1, 5.7 | 96%, 96%, 94%, 92% | –, 81%, 70%, 62% |
+    | reviewed `202609290948` | 2.4, 2.9, 3.3, 3.8 | 1.5, 2.2, 3.7, 4.7 | 95%, 93%, 86%, 82% | 100%, 94%, 77%, 70% |
+    | cohesion-prompt `202609160027` | 3.7, 4.6, 5.3, 6.2 | 4.1, 4.6, 5.2, 7.9 | 81%, 75%, 69%, 62% | 75%, 67%, 63%, 51% |
+    | impact_gated `202609010045` | 2.0, 2.1, 2.8, 5.1 | –, –, –, 4.7 | 100%, 100%, 86%, 66% | –, –, –, 72% |
+
+    In the plain-prompt runs the methods arm's forced code stayed on two to three classes, the top
+    three holding 86–100% of it throughout; the function arm's spread over more and more, about 3 to
+    6 classes, the top three's share falling from 73–90% to 55–62%. The first half of the reading
+    held; the pockets were not seen in 60 checkpoints. The ui primary runs 250 from nothing.
+  - **Why it is secondary.** It was thought of after the petclinic replications were read, and it
+    is read only on runs not yet read (§9 row 132). It sits beside H1, not in place of it: H1
+    stays as registered and is decided as registered.
+  - *Seen before it was written* (the petclinic replications, read by step 5 on 28 and
+    29 November 2026; a one-off query on `hosts.csv`, the second half of each chain, the share of
+    forced placements in the class that took the most of them, not the seed as defined above):
+    just-solve `202608100006`, Spring 58% (`OwnerRestControllerV1`, 112 of 193), OfficeFloor 16%
+    (`OwnerCreatedEvent`, 19 of 121); impact_gated `202609031757`, Spring 51%
+    (`OwnerRestControllerV1`, 124 of 241), OfficeFloor 9% (`OwnerIdentity`, 11 of 122);
+    impact_gated `202609010045`, Spring 11% (`Owner`, 13 of 122), OfficeFloor 18% (`IdentityKey`,
+    14 of 79), **against**. That last chain is the one where H4 was not supported and H3 was
+    reversed. Every forced class placement in both arms of all three was bound to the class's own
+    values (its fields, constants or methods); none only to injected dependencies.
+    The seed as defined above, read on all eight replications once step 5 had finished, by the
+    code that decides it (`prepare.h10_rows`, `h10_summary`; replacements left out, as in H1): the
+    share of forced placements falling in, by quarter of the stream; the forced placements and the
+    classes forced into, over the chains; and of those falling in, the share bound to a member the
+    seed gained during the chain (the seed feeding itself):
+
+    | Analysis | Arm | Q1 | Q2 | Q3 | Q4 | Forced, classes | Feeding itself |
+    |---|---|---|---|---|---|---|---|
+    | just-solve `202608100006` | Spring | 48% (25/52) | 52% (34/65) | 51% (36/71) | 57% (69/122) | 320, 43 | 61% |
+    | | OfficeFloor | 0% (0/8) | 57% (4/7) | 20% (8/41) | 25% (20/80) | 151, 78 | 41% |
+    | impact_gated `202609031757` | Spring | 45% (20/44) | 60% (55/92) | 49% (47/95) | 51% (75/146) | 388, 65 | 36% |
+    | | OfficeFloor | 0% (0/3) | 14% (2/14) | 18% (7/38) | 19% (16/83) | 156, 91 | 32% |
+    | impact_gated `202609010045` | Spring | 57% (13/23) | 52% (12/23) | 40% (19/48) | 14% (10/74) | 178, 83 | 15% |
+    | | OfficeFloor | 0% (0/1) | none | 9% (1/11) | 29% (18/62) | 86, 52 | 21% |
+    | cohesion-prompt `202609160027` | Spring | 38% (40/105) | 36% (50/139) | 29% (35/119) | 34% (55/162) | 541, 139 | 22% |
+    | | OfficeFloor | 26% (8/31) | 32% (14/44) | 38% (30/78) | 17% (19/109) | 274, 133 | 42% |
+    | reviewed `202609290948` | Spring | 36% (21/58) | 39% (32/82) | 34% (31/91) | 40% (51/126) | 375, 68 | 58% |
+    | | OfficeFloor | 35% (6/17) | 58% (19/33) | 44% (30/68) | 42% (42/100) | 230, 81 | 39% |
+    | just-solve `202608011310` (20 problems) | Spring | 8% (1/12) | 100% (2/2) | 56% (10/18) | 94% (17/18) | 65, 20 | 80% |
+    | | OfficeFloor | none | none | 100% (1/1) | none | 4, 3 | 0% |
+    | just-solve full `202608102319` | Spring | 37% (26/71) | 52% (38/73) | 35% (31/88) | 50% (60/120) | 363, 47 | 43% |
+    | | OfficeFloor | 0% (0/7) | 70% (7/10) | 35% (12/34) | 27% (21/78) | 146, 75 | 18% |
+    | just-solve `202608081920` (2 chains an arm) | Spring | 67% (2/3) | 89% (8/9) | 79% (11/14) | 65% (20/31) | 59, 10 | 71% |
+    | | OfficeFloor | 0% (0/3) | 50% (2/4) | 12% (1/8) | 14% (2/14) | 33, 21 | 20% |
+
+    The level went the claim's way in five (just-solve `202608100006`, impact_gated
+    `202609031757`, just-solve full, just-solve `202608081920`, and cohesion-prompt by less); it
+    went **against** in reviewed `202609290948`, where the function arm's forced code fell into
+    the domain entity `Owner` (four of its chains); and just-solve `202608011310`'s function arm
+    had 4 forced placements, below the floor. The trend went the claim's way in none. Spring's share is
+    flat from the first quarter, because petclinic starts with its controller
+    (`OwnerRestControllerV1`) already written: the seed is formed before the first checkpoint, and
+    what grows is its mass (25, 34, 36 and 69 placements falling in), not its share. The ui
+    primary's two front ends start with nothing (the author), so there the seed has to form from
+    the first checkpoint, and its forming is what the trend reads. Both parts are kept.
 - *The H9 of 25 November 2026, the cost to fix a concentration* (not the H9 of Run C, §3.1a, which
   took the number on 27 November 2026, row 127; stated 25 November 2026, §9 rows 104 and 105; **deleted**
   later the same day at the author's word, row 108): the fewest internal links a cut must cross to
@@ -700,6 +950,9 @@ alternatives at the class are the other classes that already hold the same depen
   same change size. Co-change would then see the force of encapsulation, and the change-coupling
   literature would find what this study says it misses. (As first drafted, H7 was the opposite:
   a spread no wider where forced would have refuted it.)
+- H10: in the function arm, forced code falling into the seed as often as in the methods arm, or
+  collapsing as fast. The force would then gather code in one place under either form, and what
+  function injection changes would be only how often code is forced (H1), not where it goes.
 - H8 (Run D, §3.1a): with nothing private, bound code come back to as much at the class, or no
   more calls and field reads added across class boundaries. Encapsulation would then not be what
   concentrates code, or removing it would not disperse it.
@@ -763,7 +1016,33 @@ Why the paired streams are the confirmatory corpus:
   `blind-202609031757/impact_gated`, `blind-202609160027/cohesion-prompt` and
   `blind-202609290948/reviewed`, and the earlier just-solve runs, `202608011310`,
   `full-202608102319` and `202608081920`. A different instruction to the agent is a different
-  condition. A run with fewer than 6 chains in an arm is reported descriptively.
+  condition.
+  What each condition told the agent is in its run's provenance (each checkpoint's
+  `evolve-results/capture/cpNN.json` on the run's branch, `request.prompt` and `impact_gate`),
+  written when the run was made; it was first written here on 29 November 2026 (§9 row 134), after
+  the replications had been read. `blind-202609010045/impact_gated`: every checkpoint's prompt, in
+  both arms, gives the agent the impact formula to keep low, cost = max(WMC_other, 1) × CC ×
+  max(1, changed lines), summed over the functions changed and multiplied by the files touched,
+  and says "a method inside a large class pays for the whole class. Do not grow one method or one
+  class." `blind-202609031757/impact_gated`: the plain prompt, the same as just-solve's, with the
+  impact gate run after the agent (advisory; a refactor asked for above the 95th percentile, at
+  most one). `blind-202609160027/cohesion-prompt`: the plain prompt with "keep the code well
+  structured: put each piece of logic where it belongs, in a small unit with a single
+  responsibility, and reuse existing code instead of copying it. Do not let any one class or
+  method grow into a catch-all that accumulates unrelated logic." So the first is told, in so many
+  words and with a cost, to avoid what H10 calls the seed; the third is asked to, in words; the
+  second is not told and is only measured. `blind-202609290948/reviewed`: the author gets the plain prompt, the same as just-solve's; an
+  independent reviewer, the same model with read-only tools, then reads its production diff with
+  the brief "Review ONLY for coherent, additive, idiomatic structure: is logic in the right unit,
+  is anything duplicated, is a class or method becoming a catch-all, would a maintainer of this
+  codebase find it natural?", answering `LGTM` or `CHANGES REQUESTED` with findings; on changes
+  requested the author is resumed once to "tidy the structure where you agree" (one round,
+  advisory; `evolve-results/config/config.yaml`, `code_review`, and each checkpoint's
+  `code_review` record). It asked for changes at 192 of Spring's 596 checkpoints and 227 of
+  OfficeFloor's 595; in Spring mostly to move logic out of the controller into the service, the
+  `Owner` entity or helper classes, in OfficeFloor mostly to pull logic into shared helper classes
+  or remove duplication. So it is asked, by a second agent, to avoid what H10 calls the seed.
+  A run with fewer than 6 chains in an arm is reported descriptively.
 - The commit read on each chain is its branch head in `officefloor/spring-petclinic-rest`,
   recorded with its hash when the analysis runs.
 
@@ -1899,6 +2178,24 @@ accessor, binds nothing: it is the problem's data growing, the same in both arms
   identity is CodeTracker's for a method that survives and the instrument's chaining for one that
   is removed; which checkpoints are bound there is the instrument's reading.
 - **Own lines:** as above; reported for information, and not part of any hypothesis.
+- **Edit or addition** (29 November 2026, §9 row 133). Each later intrusion into a method (as
+  above: bound there, neither declared to change the earlier problem's rule nor crossing it) is,
+  against the earlier problem k whose code is in that method, an **edit** if it changes or
+  removes one of k's own lines there or inserts between them (the lines followed as for
+  `intrusion_lines`), and an **addition** otherwise: code added in the method beside k's, k's
+  lines untouched. An edit is k's logic changing; an addition is code gathering where k's code
+  is. A line inserted inside k's code is an edit, so a branch added in the middle of k's logic
+  is not read as an addition. Code added just before or after k's lines, extending k's logic, is
+  an addition by this rule; the author, 29 November 2026: "that is likely gravity pulling in the
+  other code to the method which is then causing further gravity to this change", so it is kept
+  as an addition. A problem that placed one line can be edited only by changing or removing it;
+  accepted. Built on what step 4 already does: each problem's lines are followed through later
+  checkpoints (`lines.follow`), which gives `intrusion_lines` (above); what is added is carrying
+  that split into H2's counts. Recorded per row: the later intrusions of each kind
+  (`intrusion_method_edit`, `intrusion_method_addition`) and the uses of the core and of the
+  periphery in each (`uses_core_method_edit`, `uses_core_method_addition`,
+  `uses_periphery_method_edit`, `uses_periphery_method_addition`). Read at the method only: at
+  the class, code added in a new method is an addition by construction.
 - At each level the same three-way split applies: declared, crossed, or intrusion.
 - **H2** is read at the class and at the method, and needs both (below, *Core and periphery*). **H6** is read at the method, since S1 to S4 are measures of the method; the same block at
   the class is reported.
@@ -2311,6 +2608,10 @@ As built: `chain.lines_added`, `tables.organisation_split`, `prepare.split_rows`
     injected dependencies, and without constants; the slopes within a place in the function arm;
     and H3 as first registered, log(1 + bindings) on
     log(host positions) and the checkpoint index, on runs into existing methods.
+  - **Reported beside it, where the runs go** (29 November 2026, §9 row 135): per arm and quarter
+    of the stream, the mean bystanders a run, the share of runs in classes first used after the
+    first quarter (first used: the first checkpoint with a run in that class, in its chain), and the
+    mean bystanders in those and in the classes used earlier (§2 under H3).
 - **The base model of H2 and H6:** a negative binomial model, per problem and host whose code was
   bound there (§4.4), of later intrusion (H6, H4), of the later intrusions' uses of the core and
   of the periphery (H2), or of the later intrusions bound to what stood by (H2 as it stood). It holds the problem fixed: the checkpoint's intercept, the addition's size, its declared
@@ -2352,6 +2653,11 @@ As built: `chain.lines_added`, `tables.organisation_split`, `prepare.split_rows`
     intrusions bound to either, per value of both, in each arm); and H2 as it stood, the bindings added to the base model on later intrusion, at the class and
     the method, with its own readings (on the problem's own lines, for information; on existing
     hosts only; with bindings to injected dependencies left out).
+  - **Reported beside it, edit or addition** (29 November 2026, §9 row 133): per arm, the later
+    intrusions into a method by kind, edit or addition (§4.4), as counts and as the share that are
+    additions; and H2's method contrast (the function arm's uses of a core value against the methods
+    arm's) read on additions alone and on edits alone, each on its 95% Wald interval, in H2's model
+    (§2 under H2). Reported, not decided on.
 - **H6** (its measures and levels set 18 November 2026, §9): six measures, each fitted **alone**,
   as *The literature's measures, each alone* below describes. At the **method**, on existing
   hosts: long, cognitive complexity and cyclomatic complexity, added to the base model with the
@@ -2439,6 +2745,9 @@ As built: `chain.lines_added`, `tables.organisation_split`, `prepare.split_rows`
     OfficeFloor's junctions are followed by less intrusion than Spring's; an interval above 1 means
     more. It is repeated with the injection-aware junction. It is not among the confirmatory tests
     and does not change any verdict.
+  - **Reported beside it, where the long methods are** (29 November 2026, §9 row 137): per arm, the
+    later intrusion at the method per 100 later checkpoints in long methods and in the rest, and the
+    classes holding the long methods with their rows and later intrusions (§2 under H6).
 - **H4** (restated 17 November 2026, §9): the arm term and its interaction with the checkpoint
   index in the H3 model, on the paired chains, with the amount band (§4.6: the whole interval, row 120) and the two wiring
   conditions (§4.5; one that could not be read, as with too few chains to give the slope an interval,
@@ -2614,6 +2923,21 @@ As built: `chain.lines_added`, `tables.organisation_split`, `prepare.split_rows`
   coupling of pairs changed together more than once, a negative binomial model of it on the index
   with intercepts for the chain and the pair; the pairs changed together, how many more than once,
   in how many of those coupling rose or fell, and the candidates by name.
+- **H10** (29 November 2026, §9 row 132): per placement forced at the class (H1's) that has a
+  seed before it (§2), whether it falls in, as a binomial mixed model (logit) on the arm, the
+  checkpoint index centred at the middle of the stream and scaled to its length, and their
+  interaction, with the front end where the analysis has more than one, and the chain's
+  intercept. The arm term (the function arm's odds of falling in, half-way through) and the
+  interaction both one-sided below 1, from one cluster bootstrap (1,000 refits, seed 20261116,
+  chains resampled within arm and front end, as H1); p the larger; reversed if the arm term's
+  interval lies wholly above 1. Decided at α = 0.05 on its own p, outside the correction. Not
+  testable where either arm has fewer than 20 such placements, or on a history. Reported beside
+  it, per arm and quarter of the stream: the forced placements, the share falling in, the seed by name and its
+  share of the chain's forced placements, and the number of classes forced into; and, for the
+  author's mechanism, the share of placements falling in that were bound to a member of the seed
+  **added during the chain** (the seed feeding itself) against one that was there at its start.
+  Since row 139, also per arm and quarter: the effective number of classes the forced placements
+  so far are in, and the top three classes' share (§2 under H10, *A solar system*).
 - **H5** (restated 24 November 2026, §9 row 89; weighed since row 95): per checkpoint and chain of
   corpus A, the weight of the links added (§4.2c) as a negative binomial (nbinom2) mixed model on the arm, the checkpoint index
   centred at the middle of the stream and scaled to its length, their interaction, and log(1 +
@@ -2627,6 +2951,9 @@ As built: `chain.lines_added`, `tables.organisation_split`, `prepare.split_rows`
   model without the logic, the methods arm's own rise over the stream, and the links per e-fold of
   logic; per arm, the links a checkpoint by kind and third, the links per position of logic, and
   the tree's links per method at the end.
+  - **Reported beside it, within a class or across** (29 November 2026, §9 row 136): per arm, over
+    the stream and per quarter of it, the call links added within the caller's class and across
+    classes, and the share within (§2 under H5).
 - **The sinew shape** (reported beside H2, no direction stated; the author's, 25 November 2026, §9
   row 100). On top of each placement's own core: per place that bound code was put in (at the
   class, its fields, a private constant among them as in H2's core and as forced counts it, §2;
@@ -2684,7 +3011,7 @@ As built: `chain.lines_added`, `tables.organisation_split`, `prepare.split_rows`
   the author on 26 November 2026, §9 row 115): a hypothesis whose model could not be fitted is *not
   estimable*, has no p, and still counts, so that a model that fails does not make the other three
   easier to pass. (Until then the code corrected over those that happened to have a p, on corpus A
-  as on a history.) H8 (Run D, §3.1a) is decided at α = 0.05 on its own p, on its own run, and so is H9 (Run C, §3.1a; since 27 November 2026, row 127), in each of its two analyses, the hypothesis needing both. H3, H6 and H7 are secondary (and H9 was, on 25 November 2026, until it was deleted, row 108), each decided at α = 0.05 on its
+  as on a history.) H8 (Run D, §3.1a) is decided at α = 0.05 on its own p, on its own run, and so is H9 (Run C, §3.1a; since 27 November 2026, row 127), in each of its two analyses, the hypothesis needing both. H3, H6, H7 and H10 (since 29 November 2026, row 132) are secondary (and H9 was, on 25 November 2026, until it was deleted, row 108), each decided at α = 0.05 on its
   own p outside the correction and reported as secondary. (Until 20 November 2026, every
   hypothesis was in one Holm family: four, then five, six and seven; on 21 November 2026 the
   confirmatory family was H2, H4, H1, H7 and H5 until H7 was restated the same day.) All else is
@@ -4527,3 +4854,19 @@ The direction of H4, the thresholds, the margin's values, the amount band, the w
 conditions, the runs read and the Holm correction over four hypotheses are unchanged. The author
 confirmed row 22 on 17 November 2026: H4's condition is the arm's rate ratio in intrusion, and the
 count of places reopened is reported.
+
+### Amendments after the start
+
+The experiment started on 28 November 2026, when step 5 read the petclinic replications. Each
+amendment below is tagged as it says, before any run it applies to is read.
+
+| | Change | Where | Why |
+|---|---|---|---|
+| 132 | **H10, collapse, added as a secondary hypothesis**: forced code falls into the seed, the class that had taken the most forced placements before it, more and more in the methods arm and less with function injection (§2, §5, the summary table). Decided at α = 0.05 on its own p, outside Holm; H1 and the four's correction unchanged | §2, §5, the summary table, `prepare.py` (the H10 rows), `analysis/analyse.R` (its model), `verdict.py`, `report.py`, `tests/` | The author, 29 November 2026, after reading the first three petclinic replications: H1 failed in all three on its trend, and the forced placements were then looked at by class. Spring's forced code piled into one class in two of the three, OfficeFloor's stayed spread over many small classes, and H1 counts both alike. The author: "H1 really should be less forced for OfficeFloor and over time more concentrated force for Spring (the gravity black hole)"; the names seed and collapse, for the start of a black hole, are the author's choice. Made secondary, not confirmatory, so the four's correction and H1 are unchanged. The author's reading of the two together (forcing rises with the system under either form; function injection disperses it rather than collapsing it) and the four ways they can come out are written into §2 under H10 before the ui primary is read. Decided on: the ui primary and the two pairs that share a front end; none of them had been read. In Run C's and Run D's own analyses it is descriptive, as H1 to H7 are there. The petclinic replications and the pilot, already read, get H10 as a descriptive reading only, marked as the data that suggested it. Seen: the figures in §2 under H10, including the chain against it, and H10 itself on all eight replications: its level the claim's way in five, against in one (reviewed, the function arm's forced code falling into `Owner`), one below the floor; its trend in none, read as petclinic's seed already being formed at the start (its controller), where the ui primary starts with nothing; both parts kept, decided after seeing this. **An amendment**, tagged `plan-v1.1`; made, with its code, before any run it applies to is read |
+| 133 | **H2's two levels: a reading set down, and a measure added: edit or addition**. The class contrast read as the force of encapsulation; the method contrast as possibly the problem changing its logic, expected the weaker. Each later intrusion into a method is an edit (the earlier problem's lines changed, removed or inserted between) or an addition (code added beside them). Reported beside H2: the intrusions of each kind per arm, and H2's method contrast read on additions alone and on edits alone. H2's test unchanged | §2 (under H2), §4.4 (*Edit or addition*), §5 (H2's reported readings), `tables.outcome_rows` (the split, in step 4), `prepare.py`, `analysis/analyse.R` (the two readings), `report.py`, `tests/` | The author, 29 November 2026, after reading H2 on the first three petclinic replications: the class contrast passed in two and the method contrast in one. The author: "it is not a force of encapsulation but rather a force of the problem changing the solution logic". Dropping the method level from H2 was not done: it would make a confirmatory test easier after its parts were seen. Seen: the figures in §2 under H2; in two of three the function arm's method returns changed the earlier logic and the methods arm's added beside it, so the reading held for the function arm only. The author then: "we need a measure on edits to methods, which shows problem changing logic, and addition to method where gravity is concentrating"; judged against the earlier problem, not against any line of the method, since in a large method a return often changes some other problem's line (counted that way the arms were 52–55% against 76–81%, judged against the earlier problem 4–7% against 86–92%). The split is made in step 4, so the petclinic replications have it only if measured again; the ui runs, not yet measured, are measured with it. The author's remark on an event horizon was not taken up. **Part of the amendment** tagged `plan-v1.1` (row 132) |
+| 134 | **What each petclinic condition told the agent, written into §3.1** from the runs' own provenance. `blind-202609010045/impact_gated` gave both arms the impact formula in every prompt, which charges a change for the size of the class around it ("Do not grow one method or one class"); `blind-202609031757/impact_gated` had the plain prompt with an advisory gate after it; `blind-202609160027/cohesion-prompt` asked in words for no catch-all class or method; `blind-202609290948/reviewed` had the plain prompt with an independent reviewer of the same model asking, after each change, whether logic was in the right unit or a class was becoming a catch-all, and one resumed fix round (added the same day, after H6 was read on it) | §3.1 | The author, 29 November 2026, after reading H3 on the replications, asked whether the run that was the exception in H2, H3, H4 and H10 was the one given the formula; it was, from `cp05.json` and `cp45.json` of chain 0 in both arms. Recorded so that the exception is read with its condition, not explained after the fact: the instruction was written when the run was made. No run is dropped and no verdict changes: a different instruction is a different condition (§3.1), and each replication is read on its own. Changes no rule. **Part of the amendment** tagged `plan-v1.1` (row 132) |
+| 135 | **H3's three slopes: a reading set down, and a reported reading added**. The slopes within a place read as the filling; the slope over all as the filling and where the agent puts code. Reported beside H3: per quarter, the mean bystanders, the share of runs in classes first used after the first quarter, and the bystanders in those and in the others. H3's test unchanged | §2 (under H3), §5 (H3's reported readings), `prepare.h3_places`, `report.py`, `tests/` | The author, 29 November 2026, after reading H3 on four petclinic replications: within a place the slopes were above 0 in all four, over all in three; the fourth, reversed, had spread into classes first used late. Requiring only the slopes within a place was not done: it would loosen a test after seeing it fail. **Part of the amendment** tagged `plan-v1.1` (row 132) |
+| 136 | **H5: a reading set down, and a reported reading added**. Both forms build abstraction; the methods arm builds it inside the class it concentrates in, function injection across small classes, so links are moved, not removed. Reported beside H5: call links added within a class and across classes, per arm and per quarter. H5's test unchanged | §2 (under H5), §5 (H5's reported readings), `prepare.h5_within_across`, `report.py`, `tests/` | The author, 29 November 2026, after H5 came out reversed in six of the seven petclinic replications with a verdict (the eighth, two chains an arm, is descriptive only, its ratio 1.40). The excess in the function arm was calls across classes; within a class was the larger share in the methods arm in all eight (21–45% against 8–18%). Two other forms of the reading (fewer callers per helper in the methods arm; links re-added) were checked and did not hold, and are recorded in §2. Changing H5's test was not done. **Part of the amendment** tagged `plan-v1.1` (row 132) |
+| 137 | **H6: a reading set down, and a reported reading added**. Where one class collapses the long methods are in it and the data there accounts for their pull; where a review moves the seed into two or three classes, "long" can carry it. H6's verdict is read beside H10's seed share. Reported beside H6: later intrusion in long methods and the rest, and the classes holding the long methods. H6's test unchanged | §2 (under H6), §5 (H6's reported readings), `prepare.long_classes`, `report.py`, `tests/` | The author, 29 November 2026, after H6 was not supported in reviewed `202609290948` (long 2.27, WMC 2.18) and supported or unresolved elsewhere. The reviewed condition's prompt was read from its provenance (§3.1, row 134) and the long methods' classes looked at: the raw gap in later intrusion was about the same as in just-solve (2.3 against 2.2), the long methods spread over the controller, the service the review moved code into, and `Owner`. Changing H6's test, or putting the class in its model, was not done: it would change a test after seeing it fail. **Part of the amendment** tagged `plan-v1.1` (row 132) |
+| 138 | **H7: a reading set down**. Collapse and spread as two outlets of the same force: where concentration is let happen forced code collapses (H10) and H7 reads near 1; where it is suppressed forced code spreads and H7 rises. H7's verdict is read beside H10's seed share and the condition's instruction. H7's test and its reported readings unchanged | §2 (under H7) | The author, 29 November 2026, after H7 was read on the petclinic replications: unresolved near 1.1 to 1.25 in five, not supported (2.27, 2.74) in the two whose prompt said not to let a class or method become a catch-all (§3.1, row 134). Changing H7's test was not done. **Part of the amendment** tagged `plan-v1.1` (row 132) |
+| 139 | **H10: the solar-system reading set down, and a reported reading added**. The methods arm's forced code gathers on one planet from the start; the function arm's spreads over many, then may gather into a few smaller pockets as the system grows. Reported beside H10: per arm and quarter, the effective number of classes the forced placements are in and the top three classes' share. H10's test unchanged | §2 (under H10), §5 (H10's reported readings), `prepare.h10_summary`, `report.py`, `tests/` | The author, 29 November 2026, after the H10 figures and the walk-through of H1 to H7 on the petclinic replications (quoted in §2). The figures were then read: the spreading held in every plain-prompt run, the pockets were not seen in 60 checkpoints. Written before the ui primary is read so that a late rise in the function arm's seed share, should it come, was predicted and not explained afterwards. **Part of the amendment** tagged `plan-v1.1` (row 132) |

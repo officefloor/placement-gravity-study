@@ -480,9 +480,9 @@ def test_h1_is_not_testable_on_a_history_and_does_not_enter_holm():
 
 def test_holm_runs_over_the_four_confirmatory_and_the_secondary_keep_their_own_p():
     v = verdict.decide(estimates(**h1_contrast({**LESS, "p_less": 0.011}, LESS)), COND)["hypotheses"]
-    assert len(v) == 7
+    assert len(v) == 8
     assert {k for k, x in v.items() if x["tier"] == "confirmatory"} == {"H2", "H4", "H1", "H5"}
-    assert {k for k, x in v.items() if x["tier"] == "secondary"} == {"H3", "H6", "H7"}
+    assert {k for k, x in v.items() if x["tier"] == "secondary"} == {"H3", "H6", "H7", "H10"}
     assert v["H1"]["p_holm"] >= 0.011
     assert v["H3"]["tier"] == "secondary" and v["H3"]["p_holm"] == v["H3"]["p"]
 
@@ -1112,3 +1112,107 @@ def test_a_level_part_without_the_records_is_not_needed_and_a_rank_sum_decides_w
     e["levels"]["none"] = levels(H4_intrusion_method={**rank, "p_less": 0.2})
     got = verdict.decide(e, COND)["hypotheses"]["H4"]
     assert got["verdict"] == "not supported" and got["p"] == 0.2
+
+
+# ------------------------------------------------ the amendment plan-v1.1 (PLAN.md 9 rows 132 to 136)
+
+def forced_host(chain, cp, type_, arm="spring", forced=True, need="", called="", introduced="", added=""):
+    return {"chain_id": chain, "arm": arm, "frontend": "", "cp": str(cp), "type": type_, "before_type": "",
+            "replacement": "False", "choice_class": "0" if forced else "2", "need_class_values": need,
+            "called_class_methods": called, "introduced_class_values": introduced, "class_methods_added": added}
+
+
+def test_h10_the_seed_is_the_leader_before_the_checkpoint_and_a_placement_falls_in_or_not():
+    hs = [forced_host("c", 1, "A"),                       # no seed before it: left out
+          forced_host("c", 2, "A", introduced="x"),       # seed A (1): falls in
+          forced_host("c", 2, "B"),                       # seed A: not in; seeds fixed for the checkpoint
+          forced_host("c", 3, "B", forced=False),         # not forced: not a row, and does not count
+          forced_host("c", 4, "B"),                       # seed A (2 against B 1): not in
+          forced_host("c", 5, "B", need="y"),             # tie A 2, B 2: both seed, falls in
+          forced_host("c", 6, "A", need="x")]             # seed B (3): A 2, not in
+    rows = prepare.h10_rows(hs)
+    assert [(r["cp"], r["class_identity"], r["falls_in"]) for r in rows] == [
+        (2, "A", 1), (2, "B", 0), (4, "B", 0), (5, "B", 1), (6, "A", 0)]
+    assert rows[3]["seed"] == "A B"
+    # the seed feeding itself: falling in, bound to a member the class gained in the chain
+    hs2 = [forced_host("c", 1, "A", introduced="x"), forced_host("c", 2, "A", need="x"),
+           forced_host("c", 3, "A", need="old")]
+    assert [r["feeds"] for r in prepare.h10_rows(hs2)] == [True, False]
+    sm = prepare.h10_summary(hs, rows, 8)
+    assert sm["spring"]["forced"] == 6 and sm["spring"]["with_seed"] == 5 and sm["spring"]["falls_in"] == 2
+    assert sm["spring"]["testable"] is False                 # below the floor of 20
+    assert sm["spring"]["seeds"] == [{"chain_id": "c", "seed": "B", "placements": 3, "of": 6}]
+
+
+def h10_est(arm, trend):
+    return {"H10": {"arm": arm, "trend": trend, "n": {"spring": 100, "officefloor": 60}}}
+
+
+def test_h10_needs_less_falling_in_and_a_slower_collapse_and_is_secondary():
+    flat = {"irr": 1.0, "irr_lower": 0.7, "irr_upper": 1.4, "p_less": 0.5}
+    more = {"irr": 2.0, "irr_lower": 1.3, "irr_upper": 3.0, "p_less": 0.999}
+    v = lambda a, t, c=COND: verdict.decide(estimates(**h10_est(a, t)), c)["hypotheses"]["H10"]
+    assert v(LESS, LESS)["verdict"] == "supported" and v(LESS, LESS)["tier"] == "secondary"
+    assert v(LESS, LESS)["p_holm"] == v(LESS, LESS)["p"] == 0.001       # outside Holm
+    assert v(LESS, flat)["verdict"] == "not supported" and v(LESS, flat)["p"] == 0.5
+    assert v(more, LESS)["verdict"] == "reversed"
+    # the runs that suggested it: a description only
+    got = v(LESS, LESS, {**COND, "h10_descriptive": True})
+    assert got["verdict"] == "descriptive only" and got["p"] is None
+    # below the floor, and on a history
+    few = verdict.decide(estimates(H10={"not_testable": True, "note": "fewer than 20"}), COND)["hypotheses"]["H10"]
+    assert few["verdict"] == "not testable"
+    hist = verdict.decide(estimates(H10={"not_applicable": True}), {**COND, "history": True})["hypotheses"]["H10"]
+    assert hist["verdict"] == "not testable"
+    # H10 changes nothing of the confirmatory four
+    a = verdict.decide(estimates(), COND)["hypotheses"]
+    b = verdict.decide(estimates(**h10_est(more, more)), COND)["hypotheses"]
+    assert all(a[k]["p_holm"] == b[k]["p_holm"] for k in verdict.CONFIRMATORY)
+
+
+def test_the_suggesting_runs_are_named_and_the_report_gives_h10_and_the_new_readings():
+    reg = runs.load()
+    petclinic = {a["name"] for a in reg["analyses"] if a.get("corpus") == "petclinic" and a["role"] != "development"}
+    assert prepare.H10_SUGGESTED == petclinic
+    est = {**estimates(**h10_est(LESS, LESS)), "boot": 1000, "seed": 1, "versions": {},
+           "reported": {"H2_reuse_method_addition": {"irr": 0.4, "irr_lower": 0.2, "irr_upper": 0.8},
+                        "H2_reuse_method_edit": {"irr": 1.0, "irr_lower": 0.7, "irr_upper": 1.4}}}
+    ver = verdict.decide(est, COND)
+    cond = {**COND, "chains": {"spring": 9, "officefloor": 9}}
+    rd = {"collapse": {"spring": {"forced": 300, "classes": 40, "with_seed": 290, "share": 0.5, "feeds": 0.6,
+                                  "quarters": {"1": {"share": 0.48, "falls_in": 25, "with_seed": 52, "classes": 9}},
+                                  "seeds": [{"seed": "OwnerRestControllerV1", "placements": 22, "of": 49}]}},
+          "edit_addition": {"spring": {"edits": 89, "additions": 2350, "share_additions": 0.96}},
+          "h3_places": {"spring": {"1": {"bystanders": 3.0, "late_share": 0.0}, "4": {"late_share": 0.74}}},
+          "h5_within_across": {"spring": {"all": {"within": 720, "across": 1014, "share_within": 0.415}}}}
+    md = report.render("x", "primary", est, ver, cond, {"shape_counts": {}}, [], None, rd)
+    for k in ("H10, collapse: forced code falls into one class (secondary)", "| H10 | secondary | supported |",
+              "`OwnerRestControllerV1` 22/49", "48% (25/52; 9 classes)", "the seed feeding itself) 60%",
+              "89 edits", "96% additions", "on additions alone 0.400 [0.200, 0.800]",
+              "runs in classes first used after the first quarter 0%", "720 / 1014 (42% within)"):
+        assert k in md, k
+    assert md.index("## H1, the force") < md.index("## H10, collapse") < md.index("## H2, a core")
+
+
+def test_long_classes_names_where_the_long_methods_are_and_their_later_intrusion():
+    row = lambda cls, long, intr: {"arm": "spring", "bound": True, "host_new": False, "s1_long": long,
+                                   "class_identity": cls, "intrusion_method": intr, "later_checkpoints": 10}
+    h2 = [row("C", True, 4), row("C", True, 2), row("S", True, 1), row("C", False, 1), row("S", False, 0),
+          {**row("C", True, 9), "host_new": True}, {**row("C", True, 9), "s1_long": None}]
+    x = prepare.long_classes(h2)["spring"]
+    assert x["long_rows"] == 3 and x["rate_long"] == pytest.approx(100 * 7 / 30)
+    assert x["rate_other"] == pytest.approx(100 * 1 / 20)
+    assert x["classes"] == [{"class": "C", "rows": 2, "intrusions": 6}, {"class": "S", "rows": 1, "intrusions": 1}]
+
+
+def test_the_solar_system_reading_counts_the_effective_classes_and_the_top_three_share():
+    # one chain, 8 checkpoints: by the end of quarter 1 (cp 1-2) five placements in A; by quarter 4
+    # five in A and one each in B, C, D, E (nine in all)
+    hs = [forced_host("c", 1, "A") for _ in range(3)] + [forced_host("c", 2, "A") for _ in range(2)] \
+        + [forced_host("c", 8, t) for t in "BCDE"]
+    q = prepare.h10_summary(hs, prepare.h10_rows(hs), 8)["spring"]["quarters"]
+    assert q["1"]["effective_classes"] == pytest.approx(1.0) and q["1"]["top3_share"] == pytest.approx(1.0)
+    assert q["4"]["effective_classes"] == pytest.approx(81 / 29)       # 1 / ((5/9)^2 + 4 (1/9)^2)
+    assert q["4"]["top3_share"] == pytest.approx(7 / 9)
+    few = prepare.h10_summary(hs[:4], prepare.h10_rows(hs[:4]), 8)["spring"]["quarters"]
+    assert few["1"]["effective_classes"] is None and few["1"]["spread_chains"] == 0   # fewer than 5

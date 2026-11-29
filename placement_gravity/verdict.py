@@ -53,10 +53,20 @@
   problems). (Until 24 November 2026, *forced changes couple*: in the methods arm the calls a
   forced class gained across its boundary, the ratio on forced above 1; deleted the same day,
   PLAN.md §9 row 90.)
+- **H10, collapse: forced code falls into one class** (added 29 November 2026, PLAN.md §9 row 132;
+  the author's; secondary): per placement forced at the class (H1's) with a seed before it (the
+  class that had taken the most forced placements in its chain before that checkpoint), whether it
+  falls into the seed; the function arm's odds of falling in half-way through below 1 **and** the
+  arm's interaction with the index below 1 (the methods arm collapsing faster); p = the larger of
+  the two one-sided bootstrap p-values. Reversed if the arm term's interval lies wholly above 1.
+  Not testable where either arm has fewer than 20 such placements, or on a history. On the runs
+  read before it was registered (the petclinic replications and the pilot), which suggested it,
+  ``descriptive only``.
 - **Two tiers** (decided by the author on 21 November 2026): the **confirmatory** family is the
   force and its two outlets, with the control: H2, H4, H1 and H5, Holm over the four at α = 0.05
   (H7 left it when restated, later the same day). On the paired chains the correction is always
-  for four: one whose model could not be fitted is ``not estimable`` and still counts (row 115). H3, H6 and H7 are **secondary**: each keeps its
+  for four: one whose model could not be fitted is ``not estimable`` and still counts (row 115). H3, H6, H7 and
+  (since 29 November 2026, row 132) H10 are **secondary**: each keeps its
   rule and direction and is decided at α = 0.05 on its own p, outside the correction, and
   reported as secondary.
 - **H6 with the coupling measures put back** (a sensitivity reading, 22 November 2026;
@@ -89,8 +99,8 @@
 
 Verdicts: ``supported``; ``not supported``; ``reversed`` (an interval wholly on the wrong side);
 ``unresolved`` (H6, H7: an interval reaching above the upper margin without lying above it);
-``not testable`` (H6: no shape measure varies; H1 and H5: a history; H2: no level has the arm
-contrast); ``not estimable`` (a model could not be fitted, or a condition not read); ``descriptive only``
+``not testable`` (H6: no shape measure varies; H1, H5 and H10: a history; H2: no level has the arm
+contrast; H10: fewer than 20 placements with a seed in an arm); ``not estimable`` (a model could not be fitted, or a condition not read); ``descriptive only``
 (fewer than 6 chains in an arm, or the development analysis).
 """
 
@@ -101,9 +111,9 @@ from pathlib import Path
 
 ALPHA = 0.05
 #: The confirmatory family (Holm) and the secondary hypotheses (their own p), 21 November 2026;
-#: H7 secondary since its restatement the same day.
+#: H7 secondary since its restatement the same day; H10 added as secondary on 29 November 2026 (row 132).
 CONFIRMATORY = ("H1", "H2", "H4", "H5")
-SECONDARY = ("H3", "H6", "H7")
+SECONDARY = ("H3", "H6", "H7", "H10")
 #: H6's measures (PLAN.md §2, §5): at the method, long, cognitive and cyclomatic complexity; at the
 #: class, concentration, WMC and lack of cohesion. Each is fitted alone. Not slimmable and
 #: junction are sinew measures, and fan-out and CBO measures of reach, reported apart.
@@ -332,6 +342,25 @@ def h5(est: dict) -> dict:
             "conditions_met": arm["irr_upper"] < 1 and trend["irr_upper"] < 1, "detail": x}
 
 
+def h10(est: dict, cond: dict) -> dict:
+    """Collapse (added 29 November 2026, PLAN.md §9 row 132): forced code falls into the seed less
+    in the function arm half-way through, and the share rises less; both below 1. A description on
+    the runs that suggested it."""
+    x = est.get("H10") or {}
+    if x.get("not_applicable"):
+        return {"p": None, "verdict": "not testable", "state": "a history", "detail": x}
+    if cond.get("h10_descriptive"):
+        return {"p": None, "verdict": "descriptive only",
+                "state": "read before H10 was registered; the runs that suggested it", "detail": x}
+    if x.get("not_testable"):
+        return {"p": None, "verdict": "not testable", "state": x.get("note"), "detail": x}
+    arm, trend = x.get("arm"), x.get("trend")
+    if not (_ok(arm) and _ok(trend)) or "irr_upper" not in arm or "irr_upper" not in trend:
+        return {"p": None, "verdict": "not estimable", "detail": x}
+    return {"p": max(arm["p_less"], trend["p_less"]), "reversed": arm["irr_lower"] > 1,
+            "conditions_met": arm["irr_upper"] < 1 and trend["irr_upper"] < 1, "detail": x}
+
+
 def h8(est: dict, cond: dict) -> dict:
     """Run D, the no-encapsulation run, against Run A's same stack (PLAN.md §3.1a): without
     encapsulation code disperses. The open arm is the analysis's function arm."""
@@ -370,7 +399,7 @@ def h9(est: dict, cond: dict) -> dict:
 
 def own_run(parts: dict, v: dict, cond: dict) -> dict:
     """The verdict of a run's own test (H8, H9): on its own p at α, outside the correction; H1 to
-    H7 are the arms' tests (the ui primary's) and are descriptive in such an analysis."""
+    H7 (and H10) are the arms' tests (the ui primary's) and are descriptive in such an analysis."""
     for x in parts.values():
         x["verdict"] = "descriptive only"
     v["p_holm"] = v["p"]
@@ -385,7 +414,7 @@ def own_run(parts: dict, v: dict, cond: dict) -> dict:
 def decide(est: dict, cond: dict) -> dict:
     history = bool(cond.get("history"))
     parts = {"H1": h1(est), "H2": h2(est, history), "H3": h3(est), "H4": h4(est, cond), "H5": h5(est),
-             "H6": h6(est), "H7": h7(est)}
+             "H6": h6(est), "H7": h7(est), "H10": h10(est, cond)}
     # H1, H2's arm contrast and H4's later intrusion also at the levels that count the arms alike
     # (PLAN.md §4.3c, §9 row 128)
     def needed(keys):

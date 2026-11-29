@@ -48,6 +48,36 @@ def width_lines(rep: dict) -> list[str]:
     return L
 
 
+def h3_places_lines(rd: dict) -> list[str]:
+    """Beside H3 (PLAN.md §5, 9 row 135): per quarter, the mean bystanders, the share of runs in
+    classes first used after the first quarter, and the bystanders in those and in the others."""
+    L = []
+    for arm, qs in (rd.get("h3_places") or {}).items():
+        L.append(f"- Reported (row 135), {arm}, per quarter of the stream: bystanders a run "
+                 + ", ".join(f((qs.get(t) or {}).get("bystanders"), 2) for t in ("1", "2", "3", "4"))
+                 + "; runs in classes first used after the first quarter "
+                 + ", ".join(pct((qs.get(t) or {}).get("late_share")) for t in ("1", "2", "3", "4"))
+                 + ", their bystanders " + ", ".join(f((qs.get(t) or {}).get("late_bystanders"), 2) for t in ("2", "3", "4"))
+                 + " (quarters 2 to 4), against " + ", ".join(f((qs.get(t) or {}).get("early_bystanders"), 2) for t in ("2", "3", "4"))
+                 + " in the classes used earlier")
+    return L
+
+
+def edit_addition_lines(rep: dict, rd: dict) -> list[str]:
+    """Beside H2 (PLAN.md §4.4 *Edit or addition*, §5; 9 row 133): the later intrusions into a method
+    by kind, and H2's arm contrast at the method on each kind alone. Reported, not decided on."""
+    ea = rd.get("edit_addition") or {}
+    if not ea:
+        return ["- Reported, edit or addition: not split here (step 04 measured it before 29 November 2026)"]
+    L = [f"- Reported, {arm}: later intrusions into a method {f(x.get('edits'))} edits (the earlier problem's "
+         f"own lines changed, removed or inserted between) and {f(x.get('additions'))} additions (code beside "
+         f"them); {pct(x.get('share_additions'))} additions" for arm, x in ea.items()]
+    L.append(f"- Reported, H2's arm contrast at the method on additions alone "
+             f"{ratio(rep.get('H2_reuse_method_addition'))}; on edits alone {ratio(rep.get('H2_reuse_method_edit'))} "
+             f"(Wald, 95%)")
+    return L
+
+
 def h1_section(est: dict, hyp: dict, rep: dict) -> list[str]:
     """H1, the force: forced less with function injection (PLAN.md §2, §4.2a, §5; restated 25
     November 2026, §9 row 107). The methods arm's alternatives (choice narrows) are reported."""
@@ -205,6 +235,52 @@ def h7_section(est: dict, hyp: dict, rep: dict, rd: dict) -> list[str]:
     return L
 
 
+def pct(x) -> str:
+    return "–" if x is None else f"{100 * x:.0f}%"
+
+
+def h10_section(est: dict, hyp: dict, rd: dict) -> list[str]:
+    """H10, collapse (PLAN.md §2, §5; added 29 November 2026, §9 row 132; secondary)."""
+    b = est.get("H10") or {}
+    h = hyp.get("H10") or {}
+    L = ["", "## H10, collapse: forced code falls into one class (secondary)", "",
+         "Per placement forced at the class (H1's) with a seed before it (the class that had taken the most "
+         "forced placements in its chain before that checkpoint), whether it falls into the seed: the "
+         "function arm's odds half-way through the stream, **and** the arm × checkpoint index (the methods "
+         "arm collapsing faster); both one-sided below 1, 95% cluster-bootstrap intervals (chains "
+         "resampled). Read beside H1: H1 asks how much code is forced, H10 where it goes.", "",
+         f"- **{h.get('verdict', '–')}**" + (f" ({h['state']})" if h.get("state") else "")
+         + (f" (p {f(h.get('p'))})" if h.get("p") is not None else "")]
+    if b.get("not_applicable"):
+        return L + ["- Not testable on a history: its arms do not solve the same problems."]
+    if b.get("note"):
+        L.append(f"- {b['note']}")
+    for k, lab in (("arm", "Falling into the seed, function arm / methods arm (odds)"),
+                   ("trend", "Its change over the stream (arm × checkpoint index)")):
+        x = b.get(k)
+        if x:
+            L.append(f"- **{lab}: {ratio(x)}** (one-sided p {f(x.get('p_less'))}; {x.get('interval', '–')})")
+    if b.get("methods_rise"):
+        L.append(f"- The methods arm's own rise over the stream (odds): {ratio(b.get('methods_rise'))}")
+    for arm, a in ((rd or {}).get("collapse") or {}).items():
+        q = a.get("quarters") or {}
+        L.append(f"- Reported, {arm}: {f(a.get('forced'))} placements forced at the class into "
+                 f"{f(a.get('classes'))} classes (over the chains); {f(a.get('with_seed'))} with a seed, "
+                 f"{pct(a.get('share'))} falling in; over the quarters "
+                 + ", ".join(f"{pct(x.get('share'))} ({f(x.get('falls_in'))}/{f(x.get('with_seed'))}; "
+                             f"{f(x.get('classes'))} classes)" for x in (q.get(t) or {} for t in ("1", "2", "3", "4")))
+                 + f"; of those falling in, bound to a member the seed gained in the chain (the seed feeding "
+                   f"itself) {pct(a.get('feeds'))}")
+        L.append(f"  - the solar system (row 139), forced placements so far by the end of each quarter, per chain: "
+                 f"effective classes " + ", ".join(f((q.get(t) or {}).get("effective_classes"), 2) for t in ("1", "2", "3", "4"))
+                 + "; the top three classes' share " + ", ".join(pct((q.get(t) or {}).get("top3_share")) for t in ("1", "2", "3", "4")))
+        seeds = a.get("seeds") or []
+        if seeds:
+            L.append("  - the seed at each chain's end, with its share of the chain's forced placements: "
+                     + "; ".join(f"`{x['seed']}` {x['placements']}/{x['of']}" for x in seeds))
+    return L
+
+
 def h5_section(est: dict, hyp: dict, rep: dict, rd: dict) -> list[str]:
     """H5, surface against volume (PLAN.md §2, §4.2c, §5; restated 24 November 2026)."""
     b = est.get("H5") or {}
@@ -269,6 +345,11 @@ def h5_section(est: dict, hyp: dict, rep: dict, rd: dict) -> list[str]:
                      + ", ".join(f(ct.get(t)) for t in ("1", "2", "3"))
                      + f"); within the caller's class {f(a.get('call_links_added_within_class'))}, across classes "
                      f"{f(a.get('call_links_added_across_classes'))}")
+    for arm, a in ((rd or {}).get("h5_within_across") or {}).items():
+        L.append(f"- Reported (PLAN.md §9 row 136), {arm}, call links added within the caller's class / across "
+                 f"classes: {f((a.get('all') or {}).get('within'))} / {f((a.get('all') or {}).get('across'))} "
+                 f"({pct((a.get('all') or {}).get('share_within'))} within); over the quarters "
+                 + ", ".join(pct((a.get(t) or {}).get("share_within")) for t in ("1", "2", "3", "4")) + " within")
     return L
 
 
@@ -918,6 +999,7 @@ def render(name: str, role: str, est: dict, ver: dict, cond: dict, spec: dict,
           f"constants {interval(lv.get('without_constants'))}",
           f"- Reported, the function arm's slope: {interval(lv.get('function_arm'))}",
           *bystander_lines(readings or {}),
+          *h3_places_lines(readings or {}),
           f"- Reported, H3 as first registered (bindings of runs into existing methods): on log(host "
           f"positions) {interval(t1.get('log_host'))}; on the checkpoint index {interval(t1.get('cp'))}",
           f"- Reported, bindings in the function arm: on host size {interval((rep.get('H3_function_arm') or {}).get('log_host'))}",
@@ -938,6 +1020,7 @@ def render(name: str, role: str, est: dict, ver: dict, cond: dict, spec: dict,
           f"- **At the method (its values): {ratio(e2.get('method'))}**"
           f" ({(e2.get('method') or {}).get('interval', '–')}; Wald: {ratio((e2.get('method') or {}).get('wald'))})",
           *reuse_test_lines(e2),
+          *edit_addition_lines(rep, readings or {}),
           f"- Reported, the function arm: class {ratio(rep.get('H2_core_function_arm_class'))}; method "
           f"{ratio(rep.get('H2_core_function_arm_method'))}",
           *core_lines(readings or {}),
@@ -1004,6 +1087,11 @@ def render(name: str, role: str, est: dict, ver: dict, cond: dict, spec: dict,
                  + (f"; wholly above the margin: {', '.join(sens['above'])}" if sens.get("above") else "")
                  + (f"; not estimable: {', '.join(sens['not_estimable'])}" if sens.get("not_estimable") else "")
                  + ". It changes no verdict.")
+    for arm, x in ((readings or {}).get("long_classes") or {}).items():
+        L.append(f"- Reported (row 137), {arm}: later intrusion at the method per 100 later checkpoints, long methods "
+                 f"{f(x.get('rate_long'), 2)}, the rest {f(x.get('rate_other'), 2)}; the {f(x.get('long_rows'))} long-method "
+                 f"rows by class: " + ("; ".join(f"`{c['class']}` {c['rows']} ({c['intrusions']} later intrusions)"
+                                                  for c in x.get("classes") or []) or "none"))
     sj = rep.get("shape_joint") or {}
     if sj.get("measures"):
         L.append("- Reported, the block as first registered, together in one model on method-level intrusion: "
@@ -1076,7 +1164,7 @@ def render(name: str, role: str, est: dict, ver: dict, cond: dict, spec: dict,
           f"- Reported, trajectory of the bindings (arm × checkpoint): {interval(rep.get('H4_trajectory'))}",
           ]
     seg["end"] = len(L)
-    L = (L[:seg["H3"]] + h1_section(est, hyp, rep) + L[seg["H2"]:seg["H6"]] + L[seg["H3"]:seg["H2"]]
+    L = (L[:seg["H3"]] + h1_section(est, hyp, rep) + h10_section(est, hyp, readings or {}) + L[seg["H2"]:seg["H6"]] + L[seg["H3"]:seg["H2"]]
          + L[seg["H4"]:seg["end"]] + h5_section(est, hyp, rep, readings or {}) + L[seg["H6"]:seg["H4"]]
          + h7_section(est, hyp, rep, readings or {}))
     L += [
@@ -1143,6 +1231,8 @@ MAIN = [
     ("H9 bound", "H9", ("bindings",),
      "Run C only: bindings a run, the other arm less the no-injection control, in log(1 + bindings) "
      "(below 0; a difference, not a ratio)"),
+    ("H10 falls in", "H10", ("arm",),
+     "odds of a forced placement falling into the seed, function arm / methods arm, half-way through the stream (below 1)"),
 ]
 
 
@@ -1191,9 +1281,10 @@ def main() -> None:
              "the p it was decided on (after Holm for H1, H2, H4 and H5). Each analysis is read on its own "
              "and none is pooled; the study's test is the primary one. A development analysis is "
              "descriptive only. H8 is Run D's test and H9 Run C's, each read in its own analysis, where "
-             "H1 to H7 are descriptive.", "",
-             "| Analysis | Role | Read by | H1 | H2 | H3 | H4 | H5 | H6 | H7 | H8 | H9 |",
-             "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+             "H1 to H7 are descriptive. H10 (secondary, added 29 November 2026, PLAN.md §9 row 132) is "
+             "descriptive on the runs read before it, which suggested it.", "",
+             "| Analysis | Role | Read by | H1 | H2 | H3 | H4 | H5 | H6 | H7 | H8 | H9 | H10 |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     done = set()
     control: dict[str, dict] = {}
     figures = ["", "## The main figure of each hypothesis", "",
@@ -1220,7 +1311,7 @@ def main() -> None:
         (d / "REPORT.md").write_text(render(name, analysis["role"], est, ver, cond, spec, mine, drift, rd))
         hy = ver["hypotheses"]
         index.append(f"| [{name}]({name}/REPORT.md) | {analysis['role']} | {runs.STAGES[runs.stage(analysis)]} | "
-                     + " | ".join(summary_cell(hy.get(f"H{i}")) for i in range(1, 10)) + " |")
+                     + " | ".join(summary_cell(hy.get(f"H{i}")) for i in range(1, 11)) + " |")
         if analysis.get("contrast") == "no-injection":
             control[name] = hy.get("H9")
         figures.append(f"| [{name}]({name}/REPORT.md) | " + " | ".join(main_cell(hy, h, path) for _, h, path, _ in MAIN) + " |")

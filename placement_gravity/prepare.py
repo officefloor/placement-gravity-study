@@ -80,6 +80,13 @@ REACH = ["m_fanout", "c_cbo", "c_fanout"]
 H6_SENSITIVITY = H6_MEASURES + ["m_fanout", "c_cbo", "c_rfc", "c_fanout"]
 SHAPE_LEVELS = ["s4_cognitive", "s5_class_gini"]
 METHODS_ARM, FUNCTION_ARM = "spring", "officefloor"
+#: The analyses read before H10 was registered (PLAN.md 9 row 132), which suggested it: H10 is a
+#: description on them, never a verdict.
+H10_SUGGESTED = frozenset({
+    "petclinic-just-solve-202608100006", "petclinic-impact_gated-202609010045",
+    "petclinic-impact_gated-202609031757", "petclinic-cohesion-prompt-202609160027",
+    "petclinic-reviewed-202609290948", "petclinic-just-solve-202608011310",
+    "petclinic-just-solve-full-202608102319", "petclinic-just-solve-202608081920"})
 
 
 def read(path: Path) -> list[dict]:
@@ -202,6 +209,195 @@ def h1_level_rows(host_rows: list[dict], additions: list[dict]) -> list[dict]:
     return [{"chain_id": a["chain_id"], "arm": a["arm"], "frontend": a.get("frontend", ""), "cp": int(a["cp"]),
              **n.get((a["chain_id"], int(a["cp"])), dict.fromkeys(cols, 0))}
             for a in additions if not truth(a.get("noop"))]
+
+
+#: Edit or addition (PLAN.md 4.4, 29 November 2026, 9 row 133): the later intrusions into a method
+#: by kind, and the uses of the core and of the periphery in each; reported beside H2.
+EDIT_ADDITION = ("intrusion_method_edit", "intrusion_method_addition",
+                 "uses_core_method_edit", "uses_core_method_addition",
+                 "uses_periphery_method_edit", "uses_periphery_method_addition")
+#: H10's floor (PLAN.md §5, 9 row 132): forced placements with a seed before them, in each arm.
+H10_FLOOR = 20
+#: The solar-system reading beside H10 (PLAN.md 9 row 139): a chain counts in a quarter once it has
+#: this many forced placements.
+SPREAD_MIN = 5
+
+
+def quarter(cp: int, checkpoints: int) -> int:
+    """The quarter of the stream a checkpoint is in, 1 to 4."""
+    return min(4, int((cp - 1) * 4 / max(checkpoints, 1)) + 1)
+
+
+def h10_rows(host_rows: list[dict]) -> list[dict]:
+    """Collapse (H10, PLAN.md §2, §5, 9 row 132): one row per placement forced at the class (H1's:
+    no other class holds what the code was bound to there; replacements left out) that has a seed
+    before it. The **seed** is the class that had taken the most forced placements in the chain
+    before this checkpoint (ties: each tied class is the seed); the placement **falls in** if it is
+    forced into the seed. A placement with no forced placement before it in its chain has no seed
+    and is left out. Classes are followed across renames and moves (``tables.class_identities``).
+    ``feeds``: for a placement that falls in, whether a member of the class it was bound to was
+    added during the chain (the seed feeding itself), against one there at its start; None where
+    it does not fall in. Corpus A only."""
+    by_chain: dict[str, list[dict]] = {}
+    for h in host_rows:
+        if truth(h.get("replacement")) or num(h.get("choice_class")) is None:
+            continue
+        by_chain.setdefault(h["chain_id"], []).append(h)
+    out = []
+    for chain_id, hs in by_chain.items():
+        cls = tables.class_identities([{**h, "cp": int(h["cp"])} for h in hs])
+        taken: dict[str, int] = {}
+        added_members: dict[str, set[str]] = {}       # members each class gained in the chain so far
+        for cp in sorted({int(h["cp"]) for h in hs}):
+            here = [h for h in hs if int(h["cp"]) == cp]
+            top = max(taken.values(), default=0)
+            seed = sorted(c for c, n in taken.items() if n == top) if top else []
+            for h in here:
+                if num(h.get("choice_class")) != 0:
+                    continue
+                c = cls[(cp, h["type"])]
+                if not seed:
+                    continue
+                falls = c in seed
+                bound = set((h.get("need_class_values") or "").split()) | set((h.get("called_class_methods") or "").split())
+                out.append({"chain_id": chain_id, "arm": h["arm"], "frontend": h.get("frontend", ""), "cp": cp,
+                            "class_identity": c, "seed": " ".join(seed), "falls_in": int(falls),
+                            "feeds": (bool(bound & added_members.get(c, set())) if falls else None)})
+            for h in here:
+                c = cls[(cp, h["type"])]
+                if num(h.get("choice_class")) == 0:
+                    taken[c] = taken.get(c, 0) + 1
+                added_members.setdefault(c, set()).update(
+                    (h.get("introduced_class_values") or "").split() + (h.get("class_methods_added") or "").split())
+    return out
+
+
+def h10_summary(host_rows: list[dict], h10: list[dict], checkpoints: int) -> dict:
+    """Reported beside H10 (PLAN.md §5): per arm and quarter of the stream, the forced placements,
+    those with a seed, the share falling in, the classes forced into; the seed named at each
+    chain's end with its share of the chain's forced placements; and of those falling in, the share
+    bound to a member the seed gained during the chain (the seed feeding itself)."""
+    out: dict[str, dict] = {}
+    forced = [h for h in host_rows if not truth(h.get("replacement")) and num(h.get("choice_class")) == 0]
+    for arm in sorted({h["arm"] for h in forced} | {r["arm"] for r in h10}):
+        fa = [h for h in forced if h["arm"] == arm]
+        ra = [r for r in h10 if r["arm"] == arm]
+        qs = {}
+        for q in (1, 2, 3, 4):
+            fq = [h for h in fa if quarter(int(h["cp"]), checkpoints) == q]
+            rq = [r for r in ra if quarter(r["cp"], checkpoints) == q]
+            qs[str(q)] = {"forced": len(fq), "with_seed": len(rq), "falls_in": sum(r["falls_in"] for r in rq),
+                          "share": (sum(r["falls_in"] for r in rq) / len(rq)) if rq else None,
+                          "classes": len({(h["chain_id"], h["type"]) for h in fq})}
+        seeds = []
+        for chain_id in sorted({h["chain_id"] for h in fa}):
+            n: dict[str, int] = {}
+            for h in fa:
+                if h["chain_id"] == chain_id:
+                    n[h["type"]] = n.get(h["type"], 0) + 1
+            top = max(n, key=lambda c: (n[c], c))
+            seeds.append({"chain_id": chain_id, "seed": top, "placements": n[top], "of": sum(n.values())})
+        fell = [r for r in ra if r["falls_in"]]
+        # the solar system (PLAN.md 9 row 139): per chain, the forced placements up to the end of each
+        # quarter, the effective number of classes they are in (inverse Simpson: 1 when one class
+        # takes them all) and the share of the three classes with the most; averaged over the chains
+        # with at least SPREAD_MIN placements by then
+        for q in (1, 2, 3, 4):
+            eff, top3 = [], []
+            for chain_id in sorted({h["chain_id"] for h in fa}):
+                n: dict[str, int] = {}
+                for h in fa:
+                    if h["chain_id"] == chain_id and quarter(int(h["cp"]), checkpoints) <= q:
+                        n[h["type"]] = n.get(h["type"], 0) + 1
+                t = sum(n.values())
+                if t < SPREAD_MIN:
+                    continue
+                eff.append(1 / sum((v / t) ** 2 for v in n.values()))
+                top3.append(sum(sorted(n.values(), reverse=True)[:3]) / t)
+            qs[str(q)]["effective_classes"] = (sum(eff) / len(eff)) if eff else None
+            qs[str(q)]["top3_share"] = (sum(top3) / len(top3)) if top3 else None
+            qs[str(q)]["spread_chains"] = len(eff)
+        out[arm] = {"forced": len(fa), "with_seed": len(ra), "falls_in": len(fell),
+                    "share": (len(fell) / len(ra)) if ra else None,
+                    "classes": len({(h["chain_id"], h["type"]) for h in fa}), "quarters": qs, "seeds": seeds,
+                    "feeds": (sum(1 for r in fell if r["feeds"]) / len(fell)) if fell else None,
+                    "testable": len(ra) >= H10_FLOOR}
+    return out
+
+
+def h3_places(by: list[dict], checkpoints: int) -> dict:
+    """Reported beside H3 (PLAN.md §5, 9 row 135): per arm and quarter of the stream, over the runs
+    that need a pre-existing value, the mean bystanders, the share of runs in classes first used
+    after the first quarter (first used: the first checkpoint with a run in the class, in its
+    chain), and the mean bystanders in those and in the others."""
+    first: dict[str, int] = {}
+    for r in by:
+        first[r["place_class"]] = min(first.get(r["place_class"], r["cp"]), r["cp"])
+    mean = lambda xs: (sum(xs) / len(xs)) if xs else None
+    out: dict[str, dict] = {}
+    for arm in sorted({r["arm"] for r in by}):
+        qs = {}
+        for q in (1, 2, 3, 4):
+            rs = [r for r in by if r["arm"] == arm and r["pulled"] and quarter(int(r["cp"]), checkpoints) == q]
+            late = [r for r in rs if quarter(int(first[r["place_class"]]), checkpoints) > 1]
+            early = [r for r in rs if quarter(int(first[r["place_class"]]), checkpoints) == 1]
+            qs[str(q)] = {"runs": len(rs), "bystanders": mean([r["bystanders"] for r in rs]),
+                          "late_share": (len(late) / len(rs)) if rs else None,
+                          "late_bystanders": mean([r["bystanders"] for r in late]),
+                          "early_bystanders": mean([r["bystanders"] for r in early])}
+        out[arm] = qs
+    return out
+
+
+def h5_within_across(h5: list[dict], checkpoints: int) -> dict:
+    """Reported beside H5 (PLAN.md §5, 9 row 136): per arm and quarter of the stream, the call links
+    added within the caller's class and across classes, and the share within."""
+    out: dict[str, dict] = {}
+    for arm in sorted({r["arm"] for r in h5}):
+        qs = {}
+        for q in ("all", 1, 2, 3, 4):
+            rs = [r for r in h5 if r["arm"] == arm and (q == "all" or quarter(int(r["cp"]), checkpoints) == q)]
+            w = sum(int(r.get("call_links_added_within_class") or 0) for r in rs)
+            a = sum(int(r.get("call_links_added_across_classes") or 0) for r in rs)
+            qs[str(q)] = {"within": w, "across": a, "share_within": (w / (w + a)) if w + a else None}
+        out[arm] = qs
+    return out
+
+
+def long_classes(h2: list[dict], top: int = 5) -> dict:
+    """Reported beside H6 (PLAN.md §5, 9 row 137): per arm, over bound rows in existing methods, the
+    later intrusion at the method per 100 later checkpoints in long methods and in the rest, and the
+    classes holding the long methods with their rows and later intrusions, most rows first."""
+    out: dict[str, dict] = {}
+    rate = lambda xs: (100 * sum(int(x["intrusion_method"]) for x in xs)
+                       / sum(int(x["later_checkpoints"]) for x in xs)) if sum(int(x["later_checkpoints"]) for x in xs) else None
+    for arm in sorted({r["arm"] for r in h2}):
+        rs = [r for r in h2 if r["arm"] == arm and r["bound"] and not r["host_new"] and r.get("s1_long") is not None]
+        lg = [r for r in rs if r["s1_long"]]
+        by: dict[str, list[int]] = {}
+        for r in lg:
+            x = by.setdefault(r.get("class_identity") or "", [0, 0])
+            x[0] += 1
+            x[1] += int(r["intrusion_method"])
+        out[arm] = {"long_rows": len(lg), "rate_long": rate(lg), "rate_other": rate([r for r in rs if not r["s1_long"]]),
+                    "classes": [{"class": c, "rows": v[0], "intrusions": v[1]}
+                                for c, v in sorted(by.items(), key=lambda kv: (-kv[1][0], kv[0]))[:top]]}
+    return out
+
+
+def edit_addition(h2: list[dict]) -> dict:
+    """Reported beside H2 (PLAN.md §5, 9 row 133): per arm, over the rows bound there, the later
+    intrusions into a method by kind, edit or addition, and the share that are additions. Empty
+    where step 04 did not split them."""
+    out: dict[str, dict] = {}
+    for arm in sorted({r["arm"] for r in h2}):
+        rs = [r for r in h2 if r["arm"] == arm and r["bound"] and r.get("intrusion_method_edit") is not None]
+        if not rs:
+            continue
+        e = sum(int(r["intrusion_method_edit"]) for r in rs)
+        a = sum(int(r["intrusion_method_addition"]) for r in rs)
+        out[arm] = {"edits": e, "additions": a, "share_additions": (a / (e + a)) if e + a else None}
+    return out
 
 
 def added(h: dict) -> float:
@@ -1063,6 +1259,8 @@ def h2_rows(outcomes: list[dict], host_rows: list[dict], additions: list[dict],
             **{k: int(o.get(k) or 0) for k in ("core_class_all", "periphery_class_all",
                                                "uses_core_class_all", "uses_periphery_class_all")},
             "own_lines": num(o.get("own_lines")), "own_lost": num(o.get("own_lost")),
+            # edit or addition (PLAN.md 4.4, 9 row 133): None where step 04 did not split them
+            **{k: num(o.get(k)) for k in EDIT_ADDITION},
             "later_checkpoints": int(o["later_checkpoints"]),
             "binding": int(o["binding"]), "binding_no_param": int(h.get("binding_no_param", o["binding"])),
             "binding_no_injected": int(h.get("binding_no_injected", o["binding"])),
@@ -1258,6 +1456,9 @@ def prepare(analysis: dict, streamed: dict, measured_root: Path | None = None,
     for level in tables.LEVELS:
         write_csv(out / f"h2_{level}.csv",
                   [] if past else h2_rows(table(f"outcomes_{level}"), hosts, additions, streamed))
+    # collapse (H10, PLAN.md 9 row 132): the placements forced at the class with a seed before them
+    collapse = [] if past else h10_rows(hosts)
+    write_csv(out / "h10.csv", collapse)
     h7 = h7_rows(hosts, streamed)
     write_csv(out / "h7.csv", h7)
     paired = pair_rows(table("pairs"))
@@ -1300,7 +1501,10 @@ def prepare(analysis: dict, streamed: dict, measured_root: Path | None = None,
     conditions = {"chains": {k: len(v) for k, v in chains.items()}, "history": past,
                   "descriptive_only": analysis["role"] == "development"
                   or any(len(v) < MIN_CHAINS for v in chains.values()) or len(chains) < 2,
-                  "amount": amount(additions), "wiring": wiring_checks(additions)}
+                  "amount": amount(additions), "wiring": wiring_checks(additions),
+                  # H10 decides only on runs read after it was registered (PLAN.md 9 row 132): the
+                  # petclinic replications and the pilot suggested it and get it as a description
+                  "h10_descriptive": name in H10_SUGGESTED or analysis["role"] == "development"}
     if analysis.get("contrast") == "no-encapsulation":      # Run D against Run A (PLAN.md 3.1a)
         conditions["contrast"] = "no-encapsulation"
         conditions["compliance"] = compliance(members, spec["function_arm"])
@@ -1343,7 +1547,13 @@ def prepare(analysis: dict, streamed: dict, measured_root: Path | None = None,
         "redesign": redesign(hosts, paired),
         "ripple": rippled,
         "reader": reader_summary(r_units, r_classes),
-        "own_lines": lost}, indent=1) + "\n")
+        "own_lines": lost,
+        # the readings added by the amendment plan-v1.1 (PLAN.md 9 rows 132, 135, 136)
+        "collapse": {} if past else h10_summary(hosts, collapse, len(streamed)),
+        "h3_places": h3_places(by, len(streamed)) if streamed else {},
+        "h5_within_across": h5_within_across(surfaced, len(streamed)) if surfaced else {},
+        "edit_addition": edit_addition(h2),
+        "long_classes": long_classes(h2)}, indent=1) + "\n")
     (out / "spec.json").write_text(json.dumps(spec, indent=1) + "\n")
     (out / "conditions.json").write_text(json.dumps(conditions, indent=1) + "\n")
     return out

@@ -86,3 +86,27 @@ def test_a_new_method_in_the_same_class_is_class_level_intrusion(records):
 def test_a_lost_host_is_counted_lost(records):
     f = lines.follow(records, {("Owners.java", "Owners", SIG)})      # checkName not in the last tree
     assert f[(2, "Owners", SIG)]["lost"] == 2
+
+
+def test_a_later_intrusion_into_a_method_is_an_edit_or_an_addition(records):
+    """PLAN.md 4.4 *Edit or addition* (29 November 2026, 9 row 133): against the earlier problem k,
+    a later intrusion that changed or removed k's own lines or inserted between them is an edit;
+    any other is an addition."""
+    hosts = [{"cp": int(r["unit"][2:]), "type": r["type"], "name": r["name"], "signature": r["signature"],
+              "before_type": r.get("before_type"), "before_name": r.get("before_name"),
+              "host_new": r["host_new"], "pre_positions": r["pre_positions"],
+              "net_added": r["added"] - r["moved_rm"] - r["moved_text"], "removed": r["removed"],
+              "replacement": False, "binding_method": 1, "binding_class": 0, "binding": 1}
+             for r in records if r["kind"] == "host"]
+    streamed = {k: {"mutates": [], "crosses": []} for k in range(1, 5)}
+    rows = {(r["cp"], r["name"]): r for r in
+            tables.outcome_rows("x", "c", hosts, streamed, None, lines.follow(records))}
+    one, two = rows[(1, "create")], rows[(2, "create")]
+    # cp1: cp2 inserted between its lines and cp4 edited its sum (edits); cp3 added after (addition)
+    assert (one["intrusion_method_edit"], one["intrusion_method_addition"]) == (2, 1)
+    assert one["intrusion_method_edit"] + one["intrusion_method_addition"] == one["intrusion_method"]
+    # cp2: neither cp3 nor cp4 touched its lines (cp4 moved them out): both additions
+    assert (two["intrusion_method_edit"], two["intrusion_method_addition"]) == (0, 2)
+    # without the lines followed, the split is not made
+    plain = {(r["cp"], r["name"]): r for r in tables.outcome_rows("x", "c", hosts, streamed)}
+    assert plain[(1, "create")]["intrusion_method_edit"] is None
