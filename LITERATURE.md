@@ -842,6 +842,123 @@ access); Schach et al. (exponential against linear, from the report); Taube-Scho
 - The conservation framing: Pescio's Ch. 13 remark and Loth's Corollary 2.2.2 join Tesler and Hatton
   as precedents of framing.
 
+### Novelty check for collapse, planets and the sinew, 29 November 2026
+
+The ideas checked are those of the amendment `plan-v1.1` (PLAN.md §9 rows 132 to 140), written
+after the petclinic replications had been read:
+
+1. **Collapse (H10).** Forced code falls into one class, the *seed*, more and more in the methods
+   arm; with function injection it falls in less and the share rises less.
+2. **A solar system.** The methods arm's forced code gathers on one planet from the start; the
+   function arm's spreads over many first and may later gather into a few smaller pockets.
+3. **Planets per endpoint.** Spring's handler is forced into a controller, so several endpoints
+   share a planet; OfficeFloor's handlers are chosen, so more planets grow per endpoint.
+4. **The sinew grows the planet.** The first placement fixed by the handler is where the sinew
+   forms; data gathering on it draws the next code (positive feedback from an initial advantage).
+
+**Protocol, as run.** Targeted searches (web, standard and extended) in two directions: the
+mathematics of growth with positive feedback (preferential attachment, its nonlinear and fitness
+forms, condensation, Pólya urns, lock-in, first-mover advantage, aging), and software engineering
+on where code accumulates (god classes over time, MVC controller smells, preferential attachment
+in class graphs, coding agents and concentration), with practitioner sources for the design
+vocabulary (vertical slices, big ball of mud, data gravity). Each reference below was confirmed to
+exist from an index, publisher, arXiv or author page; most were read in abstract or summary only,
+as marked in the list of references. Nothing here was read in full on this pass. One result, an
+arXiv detector of complexity concentration (2610.32466), is the author's own (§9) and is left out.
+
+**The mathematics: one model family describes all four ideas.** Each new item (here, a forced
+placement) joins an existing bin (a class) with probability proportional to a weight of that
+bin's size *k*, A(k) = k^γ, or opens a new bin (a new class) with some probability.
+
+| Work | What it shows | How it bears on the study |
+|---|---|---|
+| Yule 1925; Simon 1955 (*Biometrika*) | Items join existing groups in proportion to their size, new groups keep arriving: a skewed (Yule–Simon) distribution of group sizes. | The null model of class growth: existing classes growing while new ones are born. Some concentration is expected from this alone, under either form. |
+| Price 1976 (*JASIS*) | *Cumulative advantage*: success breeds success, Beta-function form, one free parameter. | The same mechanism for citations; the source of "rich get richer". |
+| Krapivsky, Redner and Leyvraz 2000 (*PRL*) | With A(k) = k^γ: γ < 1 gives a stretched-exponential spread (no giant); γ = 1 a power law; **γ > 1 a "winner takes all" gel**, one site linked to nearly all. | **The closest formal statement of collapse against a solar system.** Collapse is feedback stronger than linear; a solar system is feedback at or below linear. H10's arm contrast is, in this language, a difference in γ. |
+| Chung, Handjani and Jungreis 2003 (*Annals of Combinatorics*); Jiang, Figueiredo et al. 2016 (arXiv:1604.02097); Gottfried and Grosskinsky 2024 (*EJP*) | Pólya urns with feedback exponent γ: γ > 1 gives **monopoly**, one bin taking all but finitely many balls; the transition from sub- to superlinear passes through hierarchical states. | The urn is the simplest model of "a forced placement goes where forced placements already went". Monopoly is the black hole; the hierarchical states near γ = 1 are pockets. |
+| Bianconi and Barabási 2001 (*PRL*) | Nodes with different **fitness**: phases *scale-free*, *fit get rich*, and **Bose–Einstein condensate** (one node takes a finite fraction of all links, whatever the network's size). | Condensation from **unequal attractiveness**, not only from size. Spring's controller is a node of high fitness from the first problem (the handler is forced there): a seed with an initial advantage, as the author's sinew reading puts it. |
+| Newman 2009 (*EPL*) | **First-mover advantage** under preferential attachment: the earliest nodes keep a lasting lead, of the size the model predicts, in citation data. | Petclinic's controller exists before the first checkpoint: a first mover. Why the ui primary, starting empty, is the cleaner test of the seed's forming. |
+| Arthur 1989 (*Economic Journal*) | Increasing returns in a generalised Pólya urn: **lock-in** by early, small events; path dependence. | The seed as lock-in: which class becomes the planet can be an accident of the first problems; that one does is the feedback. |
+| Dorogovtsev and Mendes 2000 (*PRE*) | Attachment weakened by a node's **age**: the power law holds only for weak aging; strong aging gives an exponential spread. | A mechanism for the solar system's late pockets: if old classes lose pull, new planets can form later. Not measured here. |
+| Tessone, Geipel and Schweitzer 2011 (*EPL*, arXiv:1007.1330) | In 18 Java projects, class-dependency growth lies between attachment shaped by new classes' heterogeneous initial degree and preferential attachment. | Software evidence that new classes arrive with very different starting pull: an initial advantage matters as much as feedback. |
+
+**Software engineering: where code accumulates, read as a smell, not a mechanism.**
+
+| Work | What it shows | How it differs |
+|---|---|---|
+| Aniche, Bavota, Treude, Gerosa and van Deursen 2018 (*EMSE*; ICSME 2016) | Six MVC smells from 53 developers, among them the **Brain Controller** (too much business logic in a controller); 59% of Brain Controllers are also God Classes; developers see it as a problem. | **The black hole of the methods arm, named in industry.** But a smell to detect and remove; it does not ask whether the handler structure forces the logic there, or compare a form that does not. |
+| Vaucher et al. 2009; Olbrich et al. 2010 (already above) | God classes arise, persist and change more; in Xerces their absolute number rose as their share fell. | Accumulation recorded, mechanism not tested. |
+| Vasa, Lumpe, Branch and Nierstrasz 2009 (ICSM) | Gini of software metrics high and stable over releases. | System-wide inequality may not move when local collapse does, which is why H10 reads the seed, not a Gini. |
+| Foote and Yoder 1997 (PLoP; *PLoPD 4*, 2000) | *Big Ball of Mud*; *Piecemeal Growth*; *Keep It Working*. | Design patterns, not measurement: code goes where it can be made to work. |
+| Bogard 2018 (blog) | *Vertical Slice Architecture*: one handler per request, coupling inside a slice, not between. | **The practitioner form of OfficeFloor's release valve.** A design argument, not measured. |
+| McCrory 2010 (blog) | *Data gravity*: data with mass attracts services and applications. | The sinew reading at the scale of systems. A metaphor; the original post was not found, only later reports of it. |
+| "Precedent or Intent?" 2026 (arXiv:2610.38244) | Coding agents follow existing repository conventions over their own defaults; **where** a precedent sits can matter more than how often. | Agents placing code by precedent is gravity's behavioural side for agents. Conclusion read only. |
+| "AI-generated smells" 2026 (ResearchGate preprint) | A multi-agent system often defaulted to monolithic scripts or God Classes. | Cross-sectional; not over a stream of problems. Details not checked. |
+
+**Verdict.** The mathematics of collapse is well established: superlinear feedback, or
+condensation from unequal fitness, gives one node most of everything; linear or weaker feedback
+gives a spread with no single winner; a first mover keeps its lead. The software engineering
+literature records the outcome (Brain Controllers, God Classes, persistent concentration) but
+treats it as a smell, and none of it found:
+
+- tests whether **the form of the code** (method structure against function injection) decides
+  which regime a system is in, on the same problems;
+- measures forcing **per placement** and asks where forced code goes (the seed);
+- treats collapse and spread as **two outlets of one force**.
+
+So the study's contribution, if H10 holds on the ui primary, is to show which mathematical regime
+each form puts a codebase in, not that concentration happens. The models also suggest readings
+the plan does not yet make, offered here and not adopted: (a) estimating the attachment exponent γ
+per arm, from the rate at which a class receives forced placements against the number it already
+holds (Krapivsky et al.'s kernel); (b) separating initial advantage (fitness) from feedback (γ),
+since a seed can win by either; (c) aging, whether a class's pull decays as it ages.
+
+**What this changes in the plan.** Nothing yet. A note pointing to this section is to be added to
+PLAN.md §6 once steps 4 and 5 have been run again (a registered file is not changed while a step
+reads them).
+
+### Novelty check for placement as a discrete choice, 29 November 2026
+
+**The idea checked.** Each forced placement is a choice among every class in the tree before it, fitted
+by McFadden's conditional logit, P(i) = exp(β·x_i) / Σ_j exp(β·x_j), with x the logarithm of each
+class's measures (size, shape, forced placements so far, the sinew of bindings to its members). Each
+β is that measure's pull, all measures compete in one model, and the two forms are compared by their
+β on the same problems. With x = log k alone, exp(γ log k) = k^γ: the preferential attachment
+kernel of the section above is the one-measure case. The idea came from exploratory fits on the
+petclinic replications (scratchpad, not in the repository), so it is post hoc.
+
+**Protocol, as run.** Web searches (standard and extended): conditional and multinomial logit for
+code placement or the class receiving a method; network growth as discrete choice; preferential
+attachment in software growth and dependency networks; relational event models for code changes;
+discrete choice in software engineering; Move Method target recommendation; coding agents' choice of
+the file or class to edit. Most sources were read in abstract or summary only, as marked below.
+
+| Work | What it does | How it differs |
+|---|---|---|
+| McFadden 1974 (in *Frontiers in Econometrics*) | The conditional logit from random utility: a chooser takes the alternative of highest utility β·x plus Gumbel noise. | The method itself, from econometrics (transport choice). |
+| Overgoor, Benson and Ugander 2019 (WWW; arXiv:1811.05008) | Network growth as discrete choice: each new edge a choice among nodes, fitted by conditional logit; preferential attachment, fitness and triadic closure are special cases. | **The methodological template.** Social and citation networks, not code. |
+| Lee 2025 (arXiv:2509.12135) | Preferential attachment estimated on CRAN's dependency network (2019 to 2024) by a Poisson GLM of degree increments: new dependencies superlinear (α > 1), removals sublinear. | Software, but packages and dependencies, a count model rather than a choice, and no comparison of forms. |
+| Tessone, Geipel and Schweitzer 2011 (above); Rousseau 2025 (arXiv:2501.10145); class-graph studies (e.g. cond-mat/0307278) | Software growth between initial advantage and preferential attachment; regime shifts with developer practice; plain preferential attachment fits class graphs poorly. | Network structure, not where a placement goes; consistent with size alone not being enough. |
+| Pham, Sheridan and Shimodaira 2017 (*PAFit*, arXiv:1704.06017) | Non-parametric joint estimation of the attachment kernel and node fitness. | A tool for separating fitness from feedback; networks in general. |
+| Mockus et al. (TSE; arXiv:1908.11431) | Mixed logit of developers' choice between two R libraries. | **The only random utility model found in software engineering**; technology adoption, not placement. |
+| Move Method and Feature Envy recommenders (JMove; MethodBook; path-based SVM, arXiv:2002.06392; RMove, arXiv:2212.12195; GNN, arXiv:2511.12069; survey arXiv:2404.19226) | Predict the class a method *should* belong to from coupling and cohesion features. | The same question asked normatively, for refactoring; no weight of pull per measure, no comparison of forms. |
+| Agentic localization (arXiv:2608.29675, 2607.11046, 2610.05099; SHERLOC, 2606.24820) | Whether a coding agent finds the file to edit, against a known answer. | Retrieval accuracy, not a model of where the agent places new code. |
+
+**Verdict.** The method is established (McFadden 1974), and growth as discrete choice is established
+for networks (Overgoor et al. 2019). Nothing found:
+
+- models each code placement as a choice among all classes, by conditional logit;
+- sets size, shape, feedback and sinew against each other in one model of placement;
+- compares two forms of code by their choice weights on the same problems;
+- applies any of this to coding agents.
+
+The contribution would be the application and the comparison, not the method. The ecological
+analogue (step selection functions: is an animal drawn to a habitat feature, or only near it) was
+not searched and is named from memory.
+
+**What this changes in the plan.** Nothing yet; whether the choice model enters the plan, and how,
+is the author's decision (PLAN.md §9).
+
 ## References
 
 - Abadi, A., Ettinger, R., Feldman, Y. A. (2012). Fine slicing: theory and applications for computation extraction. *FASE 2012*, LNCS 7212.
@@ -974,3 +1091,46 @@ Seen as abstracts or search summaries only, unless said.
 - Pescio, C. (2024). *Forces in the Physics of Software – the final word*. Draft v1.2. github.com/carlopescio/PhysicsOfSoftware (Forces2024.pdf). (Unrefereed. Read in full.)
 - Schach, S. R., et al. (2001). Maintainability of the Linux kernel. Technical report ISE-TR-01-04, George Mason University, 27 July 2001. (Read in full, via the Internet Archive.)
 - Wang, Y., Wu, A., Gao, C., Feng, J., Lu, S., Hu, Z. (2026). FeatureArc: benchmarking coding agents on evolving features. arXiv:2610.37434 (Abstract only.)
+
+### Added by the novelty check of 29 November 2026
+
+Details are as the indexes, publishers', arXiv or authors' pages gave them; none was read in full
+on this pass.
+
+- Aniche, M., Bavota, G., Treude, C., Gerosa, M. A., van Deursen, A. (2018). Code smells for Model-View-Controller architectures. *Empirical Software Engineering* 23(4), 2121–2157. doi:10.1007/s10664-017-9540-2 (Abstract and secondary summaries; the Brain Controller's thresholds not read.)
+- Arthur, W. B. (1989). Competing technologies, increasing returns, and lock-in by historical events. *The Economic Journal* 99(394), 116–131. (Index record and summaries.)
+- Bianconi, G., Barabási, A.-L. (2001). Bose-Einstein condensation in complex networks. *Physical Review Letters* 86(24), 5632–5635. doi:10.1103/PhysRevLett.86.5632; arXiv:cond-mat/0011224 (Abstract.)
+- Bogard, J. (2018). Vertical Slice Architecture. jimmybogard.com/vertical-slice-architecture/ (Blog; opening read.)
+- Chung, F., Handjani, S., Jungreis, D. (2003). Generalizations of Polya's urn problem. *Annals of Combinatorics* 7, 141–153. doi:10.1007/s00026-003-0178-y (Abstract; its treatment of γ > 1 not confirmed.)
+- Dorogovtsev, S. N., Mendes, J. F. F. (2000). Evolution of networks with aging of sites. *Physical Review E* 62(2), 1842–1845. doi:10.1103/PhysRevE.62.1842; arXiv:cond-mat/0001419 (Abstract and preprint excerpts.)
+- Foote, B., Yoder, J. (1997). Big Ball of Mud. *PLoP '97*; in *Pattern Languages of Program Design 4*, Addison-Wesley, 2000, ch. 29. laputan.org/mud/ (Summaries.)
+- Gottfried, T., Grosskinsky, S. (2024). Asymptotics of generalized Pólya urns with non-linear feedback. *Electronic Journal of Probability* 29. doi:10.1214/24-EJP1157; arXiv:2303.01210 (Abstract.)
+- Jiang, B., Figueiredo, D. R., et al. (2016). On the duration and intensity of competitions in nonlinear Pólya urn processes with fitness. arXiv:1604.02097 (Abstract; full author list not checked.)
+- Krapivsky, P. L., Redner, S., Leyvraz, F. (2000). Connectivity of growing random networks. *Physical Review Letters* 85, 4629. arXiv:cond-mat/0005139 (Abstract; volume and page from memory, **check**.)
+- McCrory, D. (2010). Data gravity (blog post). (The original post not found; known from later reports, e.g. InfoQ 2012.)
+- Newman, M. E. J. (2009). The first-mover advantage in scientific publication. *EPL* 86, 68001. arXiv:0809.0522 (Abstract and summary.)
+- Price, D. J. de S. (1976). A general theory of bibliometric and other cumulative advantage processes. *Journal of the American Society for Information Science* 27(5), 292–306. doi:10.1002/asi.4630270505 (Abstract.)
+- Simon, H. A. (1955). On a class of skew distribution functions. *Biometrika* 42(3–4), 425–440. doi:10.1093/biomet/42.3-4.425 (Index record and summaries.)
+- Tessone, C. J., Geipel, M. M., Schweitzer, F. (2011). Sustainable growth in complex networks. *EPL* 96, 58005. doi:10.1209/0295-5075/96/58005; arXiv:1007.1330 (Abstract.)
+- Vasa, R., Lumpe, M., Branch, P., Nierstrasz, O. (2009). Comparative analysis of evolving software systems using the Gini coefficient. *ICSM 2009*, 179–188. doi:10.1109/ICSM.2009.5306322
+- Yule, G. U. (1925). A mathematical theory of evolution, based on the conclusions of Dr. J. C. Willis, F.R.S. *Philosophical Transactions of the Royal Society B* 213. (From memory, through Simon 1955; **check**.)
+- Anonymous (2026). Precedent or intent? What coding agents follow when evolving existing code. arXiv:2610.38244 (Conclusion only; authors not seen.)
+- Anonymous (2026). AI-generated smells: an analysis of code and architecture in LLM and agent-driven development. ResearchGate preprint 404426243. (Snippet only; authors and venue not checked.)
+
+### Added by the novelty check for placement as a discrete choice, 29 November 2026
+
+Details are as the indexes, publishers', arXiv or authors' pages gave them; none was read in full.
+
+- McFadden, D. (1974). Conditional logit analysis of qualitative choice behavior. In P. Zarembka (ed.), *Frontiers in Econometrics*, Academic Press, 105–142. (From memory; **check**.)
+- Overgoor, J., Benson, A. R., Ugander, J. (2019). Choosing to grow a graph: modeling network formation as discrete choice. *The Web Conference (WWW '19)*. arXiv:1811.05008 (Abstract and summaries.)
+- Lee, C. (2025). Evidencing preferential attachment in dependency network evolution. arXiv:2509.12135 (Abstract, slides and summaries.)
+- Rousseau, G. (2025). Empirical growing networks vs minimal models: evidence and challenges from Software Heritage and APS citation datasets. arXiv:2501.10145 (Abstract; title varies by version.)
+- Pham, T., Sheridan, P., Shimodaira, H. (2017). PAFit: an R package for the non-parametric estimation of preferential attachment and node fitness in temporal complex networks. arXiv:1704.06017 (Title and listing; authors from memory, **check**.)
+- Mockus, A., et al. A methodology for analyzing uptake of software technologies among developers. *IEEE Transactions on Software Engineering*. arXiv:1908.11431 (Summary; year and full author list not checked.)
+- Terra, R., et al. JMove: recommending Move Method refactorings by similarity of dependency sets. (Known through summaries; venue not checked.)
+- Bavota, G., Oliveto, R., Gethers, M., Poshyvanyk, D., De Lucia, A. MethodBook: recommending Move Method refactorings via relational topic models. *IEEE TSE* (preprint). (Authors from memory, **check**.)
+- Kurbatova, Z., et al. (2020). Recommendation of Move Method refactoring using path-based representation of code. arXiv:2002.06392
+- RMove: recommending Move Method refactoring opportunities using structural and semantic representations of code. arXiv:2212.12195 (Authors not checked.)
+- A survey of deep learning based software refactoring. arXiv:2404.19226 (Authors not checked.)
+- A GNN-based approach for code smell detection and refactoring opportunity identification. arXiv:2511.12069 (Authors not checked.)
+- Cost-effective repository exploration for agentic issue localization. arXiv:2608.29675; Retrieval-oriented code representations in agentic bug localization. arXiv:2607.11046; Small agents with semantic search: efficient multilingual code localization. arXiv:2610.05099; SHERLOC: structured diagnostic localization for code repair agents. arXiv:2606.24820 (Titles and abstracts; authors not checked.)
