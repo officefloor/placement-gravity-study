@@ -1272,7 +1272,15 @@ def waiting_lines(reg: dict, done: set[str]) -> list[str]:
     for stage, step in runs.STAGES.items():
         mine = [a["name"] for a in reg["analyses"] if runs.stage(a) == stage]
         todo = [n for n in mine if n not in done]
+        if stage == "closed":
+            if mine:
+                L.append("- **Closed** (not read here; PLAN.md 9 row 141): handed on, unread, to "
+                         "placement-choice-study: " + ", ".join(mine))
+            continue
         label = nextstep.RUN.get(stage, "What exists today")
+        if not mine and any(runs.stage(a) == "closed" for a in reg["analyses"]):
+            L.append(f"- **{label}** ({step}): not read here: the study closed (PLAN.md 9 row 141)")
+            continue
         if not mine:
             L.append(f"- **{label}** ({step}): not in `runs.yaml` yet; added by a dated amendment before "
                      f"any of its backend Java is read")

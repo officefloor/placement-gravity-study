@@ -48,7 +48,10 @@ def load(path: Path = REGISTRY) -> dict:
 #: plan is registered (the petclinic runs, the histories, the development data; steps 03 to 08);
 #: then one stage for each run still being made, read by its own step when its chains are complete.
 STAGES = {"first": "steps 03 to 08", "run-b": "step09_run_b.sh", "run-c": "step10_run_c.sh",
-          "run-d": "step11_run_d.sh"}
+          "run-d": "step11_run_d.sh",
+          # the study was closed on 29 November 2026 (PLAN.md 9 row 141): an analysis not read by
+          # then is read by no step here; it is handed on, unread, to placement-choice-study
+          "closed": "not read here"}
 
 
 def stage(analysis: dict) -> str:

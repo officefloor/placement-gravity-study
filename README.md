@@ -1,5 +1,11 @@
 # Placement gravity
 
+> **Closed on 29 November 2026.** The petclinic replications were read and reported as registered
+> ([results](results/analysis/REPORT.md)); the primary test, the ui runs, was not read here. It and
+> the unread open-source samples are handed on, unread, to the successor study,
+> [placement-choice-study](https://github.com/officefloor/placement-choice-study). See
+> [`PLAN.md`](PLAN.md) §9 row 141.
+
 Where does the code for a new problem land, and did it have a choice?
 
 The earlier studies looked for bad code in the shape of code as it stands, and found that the

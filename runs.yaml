@@ -194,7 +194,7 @@ analyses:
     corpus: ui
     role: primary
     stream: ui
-    stage: run-b                 # read by step09_run_b.sh, once Run B is complete (PLAN.md 9 row 125)
+    stage: closed                # was run-b (step09_run_b.sh); not read here: the study closed (PLAN.md 9 row 141)
     # every chain of the four stacks, each complete, or nothing of the analysis is read; a head
     # once recorded in results/heads.tsv is not replaced (PLAN.md 3.1a, 9 row 114)
     chains: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
@@ -215,7 +215,7 @@ analyses:
     corpus: ui
     role: secondary
     stream: ui
-    stage: run-b
+    stage: closed                # was run-b; PLAN.md 9 row 141
     chains: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     complete_at: 250
     sources:
@@ -225,7 +225,7 @@ analyses:
     corpus: ui
     role: secondary
     stream: ui
-    stage: run-b
+    stage: closed                # was run-b; PLAN.md 9 row 141
     chains: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     complete_at: 250
     sources:
@@ -297,6 +297,7 @@ analyses:
   - name: open-source-human            # corpus B by itself: H1, H2, the landing reading
     corpus: open-source
     role: secondary
+    stage: closed                # not read here: the study closed (PLAN.md 9 row 141)
     history: true
     methods_arm: human
     function_arm: agent
@@ -305,6 +306,7 @@ analyses:
   - name: open-source-human-confirm    # corpus B's confirming set: the same readings, to agree
     corpus: open-source                # with the first set's
     role: secondary
+    stage: closed                # not read here: the study closed (PLAN.md 9 row 141)
     history: true
     methods_arm: human
     function_arm: agent
@@ -313,6 +315,7 @@ analyses:
   - name: open-source-agent-within     # corpus C: declared agent commits against the same
     corpus: open-source                # repositories' other commits since Copilot's preview
     role: secondary
+    stage: closed                # not read here: the study closed (PLAN.md 9 row 141)
     history: true
     methods_arm: other
     function_arm: agent
@@ -322,6 +325,7 @@ analyses:
   - name: open-source-agent-against-human   # corpus C's declared agent commits against corpus B
     corpus: open-source
     role: secondary
+    stage: closed                # not read here: the study closed (PLAN.md 9 row 141)
     history: true
     methods_arm: human
     function_arm: agent

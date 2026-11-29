@@ -57,12 +57,14 @@ def test_each_results_step_says_which_lab_note_can_be_written_and_from_what():
     assert "results/analysis/REPORT.md" in text and "<analysis>/REPORT.md" in text
     added = next(l for l in text.splitlines() if "Added by this step" in l)
     assert added.count("petclinic-") == 8 and "pilot" not in added           # development data is no result
-    assert "open-source-human" in text and "Run B (step09_run_b.sh): not analysed yet" in text
+    # closed on 29 November 2026 (PLAN.md 9 row 141): what was not read is handed on, unread
+    assert "open-source-human" in text and "Closed (not read here; PLAN.md 9 row 141)" in text
     assert "The study's test is ui-primary (step 09)" in text
     # the five notes in order, one a results step
     notes = [nextstep.note(s, reg, True, every)[0] for s in ("05", "08", "09", "10", "11")]
     assert [n.split(" can")[0] for n in notes] == [f"Lab Note {i}" for i in range(1, 6)]
-    assert "Added by this step: ui-primary, ui-angular, ui-tanstack" in "\n".join(nextstep.note("09", reg, True, every))
+    # Run B is read by no step here since the study closed (PLAN.md 9 row 141)
+    assert "ui-primary" not in next(l for l in nextstep.note("09", reg, True, every) if "Added by this step" in l)
     assert nextstep.note("12", reg, True, every)[0].startswith("The write-up can now be made")
     # a step that is not a results step has no note; before the tag there is nothing to write up
     assert nextstep.note("04", reg, True, every) == []
@@ -79,10 +81,9 @@ def test_what_each_step_reads_when_nothing_is_named():
     chains = nextstep.default(reg, "chains", registered=True)
     assert "pilot" in chains and sum(n.startswith("petclinic-") for n in chains) == 8
     assert not any(n.startswith("ui-") for n in chains)
-    assert "open-source-human" in nextstep.default(reg, "histories", registered=True)
-    assert "open-source-agent" in nextstep.default(reg, "samples", registered=True)
-    # each run still being made is read by its own step; one the registry does not name yet is none
-    assert nextstep.default(reg, "run-b", True) == ["ui-primary", "ui-angular", "ui-tanstack"]
+    # closed on 29 November 2026 (PLAN.md 9 row 141): no step reads the histories or the ui runs
+    assert "open-source-human" not in nextstep.default(reg, "histories", registered=True)
+    assert nextstep.default(reg, "run-b", True) == []
     assert nextstep.default(reg, "run-c", True) == [] and nextstep.default(reg, "run-d", True) == []
 
 
@@ -97,12 +98,14 @@ def test_every_analysis_has_a_stage_the_steps_know():
 def test_the_summary_says_what_is_still_to_come():
     reg = runs.load()
     lines = "\n".join(report.waiting_lines(reg, {"pilot"}))
-    assert "**Run B** (step09_run_b.sh): not analysed yet: ui-primary, ui-angular, ui-tanstack" in lines
-    assert "**Run C** (step10_run_c.sh): not in `runs.yaml` yet" in lines
-    assert "**Run D** (step11_run_d.sh): not in `runs.yaml` yet" in lines
-    # with everything analysed, only the runs the registry does not name are left
+    # closed on 29 November 2026 (PLAN.md 9 row 141)
+    assert "**Run B** (step09_run_b.sh): not read here: the study closed" in lines
+    assert "**Run C** (step10_run_c.sh): not read here: the study closed" in lines
+    assert "**Closed** (not read here; PLAN.md 9 row 141): handed on, unread, to placement-choice-study: " \
+        "ui-primary, ui-angular, ui-tanstack, open-source-human" in lines
+    # with everything analysed, the runs not made and the closed analyses are left
     left = report.waiting_lines(reg, {a["name"] for a in reg["analyses"]})
-    assert len(left) == 2
+    assert len(left) == 4
     assert report.summary_cell({"verdict": "supported", "p": 0.04, "p_holm": 0.012}) == "supported (p 0.012)"
     assert report.summary_cell({"verdict": "not estimable", "p": None}) == "not estimable"
 
