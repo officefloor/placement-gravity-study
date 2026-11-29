@@ -1,6 +1,6 @@
 # Plan: where a new problem's code lands, and whether it had a choice
 
-> **Amended on 29 November 2026 (`plan-v1.1`, §9 rows 132 to 139)**, after the petclinic replications
+> **Amended on 29 November 2026 (`plan-v1.1`, §9 rows 132 to 140)**, after the petclinic replications
 > were read by step 5 and before the ui primary is read: H10 (collapse) added as secondary; readings
 > set down beside H2, H3, H5, H6 and H7; edit or addition measured at the method; what each petclinic
 > condition told the agent recorded. No registered test, rule or direction changed.
@@ -820,6 +820,37 @@ alternatives at the class are the other classes that already hold the same depen
     three holding 86–100% of it throughout; the function arm's spread over more and more, about 3 to
     6 classes, the top three's share falling from 73–90% to 55–62%. The first half of the reading
     held; the pockets were not seen in 60 checkpoints. The ui primary runs 250 from nothing.
+  - **Planets per endpoint** (the author, 29 November 2026, after the petclinic replications had
+    been read, written before the ui primary is read; §9 row 140). The author: "For ui-primary
+    there will be multiple REST end points, so there is opportunity for Spring to have multiple
+    planets (one per REST end point) and only if the REST end point concentrates due to the
+    problem. OfficeFloor allows for more planets regardless", and "Spring is likely to stay close
+    to number of end points. OfficeFloor is likely to be higher. And to a certain extend this is
+    the initial concentration force, as the handler implementation is forced in Spring. While in
+    OfficeFloor there is choice." The ui stream names no endpoint: its 250 problems are features
+    of one app (95 calculation, 76 entity, 59 view, 14 audit, 6 relation), and the agent designs
+    the REST endpoints itself, so Spring may make a controller per resource. So the expectation set
+    down now: in the methods arm an endpoint's handler is a method of a controller, so its code is
+    forced there from the first problem, and the planets follow the endpoints and their
+    controllers: about as many planets as the controllers the problems keep coming back to, never
+    many more. In the function arm an endpoint's handler is a function of its own and the classes it
+    wires are chosen, so its planets are more than the methods arm's at every quarter, and not held
+    to its endpoints. The arm contrast holds the problems fixed (both arms solve the same stream);
+    the methods arm's seed share on the ui can be lower than on petclinic, its forced code shared
+    between several controllers, and H10 is decided as registered. Reported beside H10 (§5): per
+    arm and quarter, the REST endpoints and the classes handling them, beside the planets.
+  - *Seen before it was written* (the petclinic replications; planets by `prepare.h10_summary`, the
+    classes holding a tenth or more of a chain's forced placements so far, per quarter; endpoints by
+    `chain.endpoints` at each chain's last commit). Just-solve `202608100006`: Spring 2.7, 2.2,
+    2.2, 2.7 planets, OfficeFloor –, 3.5, 4.3, 3.0; impact_gated `202609031757`: 3.0, 2.6, 2.5, 2.6
+    against –, 5.0, 5.5, 3.8; just-solve full: 2.4, 2.4, 2.5, 2.9 against –, 3.7, 4.1, 4.0.
+    OfficeFloor ended with 37 endpoints in each, wired to 89 to 90 classes. Spring's endpoints are
+    not counted on petclinic: its mappings are on an OpenAPI interface generated outside the
+    production source; the ui stacks start empty, so there the agent writes every mapping. The
+    function arm's planets fell in the last quarter while its effective number of classes rose (the
+    table above): with a fixed bar of a tenth, mass spread thin over many classes leaves fewer above
+    it. A fall in planets is therefore not read as pockets forming without the effective number and
+    the top three's share.
   - **Why it is secondary.** It was thought of after the petclinic replications were read, and it
     is read only on runs not yet read (§9 row 132). It sits beside H1, not in place of it: H1
     stays as registered and is decided as registered.
@@ -2938,6 +2969,12 @@ As built: `chain.lines_added`, `tables.organisation_split`, `prepare.split_rows`
   **added during the chain** (the seed feeding itself) against one that was there at its start.
   Since row 139, also per arm and quarter: the effective number of classes the forced placements
   so far are in, and the top three classes' share (§2 under H10, *A solar system*).
+  Since row 140, also per arm and quarter: the planets (the classes holding a tenth or more of a
+  chain's forced placements so far), and the REST endpoints at the quarter's end with the classes
+  handling them (§2 under H10, *Planets per endpoint*). An endpoint is, in OfficeFloor, a wiring
+  file under `rest/` named `<path>.<METHOD>.yml`, handled by the classes it names; in Spring, a
+  method mapping (`@GetMapping` to `@PatchMapping`, or `@RequestMapping` naming its method) in the
+  production Java, handled by its class (`chain.endpoints`, step 4).
 - **H5** (restated 24 November 2026, §9 row 89; weighed since row 95): per checkpoint and chain of
   corpus A, the weight of the links added (§4.2c) as a negative binomial (nbinom2) mixed model on the arm, the checkpoint index
   centred at the middle of the stream and scaled to its length, their interaction, and log(1 +
@@ -4870,3 +4907,4 @@ amendment below is tagged as it says, before any run it applies to is read.
 | 137 | **H6: a reading set down, and a reported reading added**. Where one class collapses the long methods are in it and the data there accounts for their pull; where a review moves the seed into two or three classes, "long" can carry it. H6's verdict is read beside H10's seed share. Reported beside H6: later intrusion in long methods and the rest, and the classes holding the long methods. H6's test unchanged | §2 (under H6), §5 (H6's reported readings), `prepare.long_classes`, `report.py`, `tests/` | The author, 29 November 2026, after H6 was not supported in reviewed `202609290948` (long 2.27, WMC 2.18) and supported or unresolved elsewhere. The reviewed condition's prompt was read from its provenance (§3.1, row 134) and the long methods' classes looked at: the raw gap in later intrusion was about the same as in just-solve (2.3 against 2.2), the long methods spread over the controller, the service the review moved code into, and `Owner`. Changing H6's test, or putting the class in its model, was not done: it would change a test after seeing it fail. **Part of the amendment** tagged `plan-v1.1` (row 132) |
 | 138 | **H7: a reading set down**. Collapse and spread as two outlets of the same force: where concentration is let happen forced code collapses (H10) and H7 reads near 1; where it is suppressed forced code spreads and H7 rises. H7's verdict is read beside H10's seed share and the condition's instruction. H7's test and its reported readings unchanged | §2 (under H7) | The author, 29 November 2026, after H7 was read on the petclinic replications: unresolved near 1.1 to 1.25 in five, not supported (2.27, 2.74) in the two whose prompt said not to let a class or method become a catch-all (§3.1, row 134). Changing H7's test was not done. **Part of the amendment** tagged `plan-v1.1` (row 132) |
 | 139 | **H10: the solar-system reading set down, and a reported reading added**. The methods arm's forced code gathers on one planet from the start; the function arm's spreads over many, then may gather into a few smaller pockets as the system grows. Reported beside H10: per arm and quarter, the effective number of classes the forced placements are in and the top three classes' share. H10's test unchanged | §2 (under H10), §5 (H10's reported readings), `prepare.h10_summary`, `report.py`, `tests/` | The author, 29 November 2026, after the H10 figures and the walk-through of H1 to H7 on the petclinic replications (quoted in §2). The figures were then read: the spreading held in every plain-prompt run, the pockets were not seen in 60 checkpoints. Written before the ui primary is read so that a late rise in the function arm's seed share, should it come, was predicted and not explained afterwards. **Part of the amendment** tagged `plan-v1.1` (row 132) |
+| 140 | **H10: planets per endpoint, a reading set down, and endpoints counted**. On the ui, where the agent designs its own endpoints, the methods arm's planets follow its endpoints' controllers, its handlers forced into them; the function arm's are more at every quarter and not held to its endpoints, its handlers' classes chosen. Step 4 counts each checkpoint's REST endpoints and the classes handling them; reported beside H10 with the planets. H10's test unchanged | §2 (under H10), §5 (H10's reported readings), `chain.endpoints`, `chain.measure`, `tables.addition_rows`, `prepare.h10_summary`, `prepare.endpoint_summary`, `report.py`, `tests/` | The author, 29 November 2026, after the solar-system reading (row 139): ui-primary has several endpoints, so Spring can have a planet per endpoint (quoted in §2). The ui stream was read for endpoints and names none (its problems are features); nothing of the ui runs was read (`results/heads.tsv` has no ui row; the stacks were read at their empty base only). Seen: the petclinic planets and OfficeFloor's endpoints in §2; Spring's endpoints cannot be counted on petclinic (a generated interface). Counted in step 4, so the petclinic replications have the endpoints only if measured again; the ui runs are measured with them. **Part of the amendment** `plan-v1.1` (row 132) |

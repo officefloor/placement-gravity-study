@@ -221,6 +221,30 @@ H10_FLOOR = 20
 #: The solar-system reading beside H10 (PLAN.md 9 row 139): a chain counts in a quarter once it has
 #: this many forced placements.
 SPREAD_MIN = 5
+#: A planet (PLAN.md 9 row 140): a class holding at least this share of a chain's forced placements so far.
+PLANET_SHARE = 0.10
+
+
+def endpoint_summary(additions: list[dict], checkpoints: int) -> dict:
+    """Beside H10 (PLAN.md §5, 9 row 140): per arm and quarter of the stream, over the chains, the
+    mean number of REST endpoints at the quarter's last checkpoint and of the classes handling them
+    (Spring: the classes holding the mappings; OfficeFloor: every class its endpoints' wiring
+    names). Empty where step 04 did not count them."""
+    out: dict[str, dict] = {}
+    rows = [a for a in additions if a.get("endpoints") not in (None, "")]
+    for arm in sorted({a["arm"] for a in rows}):
+        qs = {}
+        for q in (1, 2, 3, 4):
+            last: dict[str, dict] = {}
+            for a in rows:
+                if a["arm"] == arm and quarter(int(a["cp"]), checkpoints) == q:
+                    if a["chain_id"] not in last or int(a["cp"]) > int(last[a["chain_id"]]["cp"]):
+                        last[a["chain_id"]] = a
+            xs = list(last.values())
+            mean = lambda k: (sum(float(x[k]) for x in xs) / len(xs)) if xs else None
+            qs[str(q)] = {"endpoints": mean("endpoints"), "handler_classes": mean("handler_classes"), "chains": len(xs)}
+        out[arm] = qs
+    return out
 
 
 def quarter(cp: int, checkpoints: int) -> int:
@@ -303,7 +327,7 @@ def h10_summary(host_rows: list[dict], h10: list[dict], checkpoints: int) -> dic
         # takes them all) and the share of the three classes with the most; averaged over the chains
         # with at least SPREAD_MIN placements by then
         for q in (1, 2, 3, 4):
-            eff, top3 = [], []
+            eff, top3, planets = [], [], []
             for chain_id in sorted({h["chain_id"] for h in fa}):
                 n: dict[str, int] = {}
                 for h in fa:
@@ -313,9 +337,11 @@ def h10_summary(host_rows: list[dict], h10: list[dict], checkpoints: int) -> dic
                 if t < SPREAD_MIN:
                     continue
                 eff.append(1 / sum((v / t) ** 2 for v in n.values()))
+                planets.append(sum(1 for v in n.values() if v / t >= PLANET_SHARE))
                 top3.append(sum(sorted(n.values(), reverse=True)[:3]) / t)
             qs[str(q)]["effective_classes"] = (sum(eff) / len(eff)) if eff else None
             qs[str(q)]["top3_share"] = (sum(top3) / len(top3)) if top3 else None
+            qs[str(q)]["planets"] = (sum(planets) / len(planets)) if planets else None
             qs[str(q)]["spread_chains"] = len(eff)
         out[arm] = {"forced": len(fa), "with_seed": len(ra), "falls_in": len(fell),
                     "share": (len(fell) / len(ra)) if ra else None,
@@ -1553,7 +1579,8 @@ def prepare(analysis: dict, streamed: dict, measured_root: Path | None = None,
         "h3_places": h3_places(by, len(streamed)) if streamed else {},
         "h5_within_across": h5_within_across(surfaced, len(streamed)) if surfaced else {},
         "edit_addition": edit_addition(h2),
-        "long_classes": long_classes(h2)}, indent=1) + "\n")
+        "long_classes": long_classes(h2),
+        "endpoints": {} if past else endpoint_summary(additions, len(streamed))}, indent=1) + "\n")
     (out / "spec.json").write_text(json.dumps(spec, indent=1) + "\n")
     (out / "conditions.json").write_text(json.dumps(conditions, indent=1) + "\n")
     return out

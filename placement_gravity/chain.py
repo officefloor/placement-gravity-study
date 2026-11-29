@@ -176,6 +176,39 @@ def wired_types(repo: Path, rev: str, root: str = WIRING) -> set[str]:
     return out
 
 
+#: An OfficeFloor endpoint is a wiring file under ``rest/`` named for its path and HTTP method.
+ENDPOINT_FILE = re.compile(r"\.(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\.ya?ml$")
+#: A Spring endpoint is a method with a request mapping; ``@RequestMapping`` counts only where it
+#: names its method (on a class it only gives the path's prefix).
+SPRING_MAPPING = re.compile(r"@(Get|Post|Put|Delete|Patch)Mapping\b|@RequestMapping\b.*\bmethod\b")
+
+
+def endpoints(repo: Path, rev: str, java_src: str, root: str = WIRING) -> dict:
+    """The REST endpoints at rev (PLAN.md 9 row 140): their number and the classes that handle them.
+    OfficeFloor: each wiring file under ``rest/`` named ``<path>.<METHOD>.yml``, handled by the
+    classes its ``class:`` entries name. Spring: each method annotation ``@GetMapping`` ...
+    ``@PatchMapping`` or ``@RequestMapping`` naming a method, in the production Java, handled by the
+    class of its file. Mappings declared outside the production source (a generated OpenAPI
+    interface, as petclinic's Spring arm has) are not seen."""
+    n, handlers = 0, set()
+    for f in git(repo, "ls-tree", "-r", "--name-only", rev, "--", root.rstrip("/") + "/rest").splitlines():
+        if ENDPOINT_FILE.search(f):
+            n += 1
+            for line in git(repo, "show", f"{rev}:{f}").splitlines():
+                m = re.match(r"\s*class:\s*([\w.$]+)", line.split("#", 1)[0])
+                if m:
+                    handlers.add(m.group(1).split(".")[-1].split("$")[-1])
+    found = subprocess.run(["git", "-C", str(repo), "grep", "-n", "-E",
+                            r"@(Get|Post|Put|Delete|Patch|Request)Mapping", rev, "--", java_src],
+                           capture_output=True, text=True).stdout
+    for line in found.splitlines():
+        parts = line.split(":", 3)                 # rev:path:line:text
+        if len(parts) == 4 and parts[1].endswith(".java") and SPRING_MAPPING.search(parts[3].split("//", 1)[0]):
+            n += 1
+            handlers.add(Path(parts[1]).stem)
+    return {"endpoints": n, "handlers": sorted(handlers)}
+
+
 def wiring(repo: Path, rev: str, root: str = WIRING) -> dict:
     """The OfficeFloor wiring at rev (``parse_wiring``). Zero for an arm without wiring files."""
     files = [f for f in git(repo, "ls-tree", "-r", "--name-only", rev, "--", root).splitlines()
@@ -335,7 +368,7 @@ def measure(repo: Path, branch: str, base_ref: str, work: Path, java_src: str = 
     # changes, not the whole repository, and there is no amount, wiring or literature pass.
     light = cps is not None
     cps = cps if light else checkpoints(repo, branch, base_ref)
-    manifest, amounts, wires, shapes = [], [], {}, []
+    manifest, amounts, wires, shapes, ends = [], [], {}, [], {}
     wire_changes: dict[str, list] = {}
     # the production Java files each unit changes that existed before it (modified, renamed or
     # deleted): with the wiring files, the existing files a change has to go back into (H4)
@@ -372,6 +405,7 @@ def measure(repo: Path, branch: str, base_ref: str, work: Path, java_src: str = 
         shapes.append(f"{unit}\t{prior}\t{','.join(sorted(wired_types(repo, c.parent, wiring_root))) or '-'}")
         wires[unit] = {"before": wiring(repo, c.parent, wiring_root),
                        "after": wiring(repo, c.commit, wiring_root)}
+        ends[unit] = endpoints(repo, c.commit, java_src, wiring_root)   # PLAN.md 9 row 140
         # the wiring files this checkpoint changes (status, path), for reopening (PLAN.md 4.4)
         wire_changes[unit] = [] if c.noop else [
             [line.split("\t")[0][0], line.split("\t")[-1]]
@@ -427,7 +461,7 @@ def measure(repo: Path, branch: str, base_ref: str, work: Path, java_src: str = 
     if light:   # no amount is read on a history
         amount = {f"cp{c.cp:02d}": {"positions": 0, "methods": 0} for c in cps}
     return {"checkpoints": [c.__dict__ for c in cps], "records": records, "amount": amount,
-            "wiring": wires, "wiring_changes": wire_changes, "java_existing": java_existing,
+            "wiring": wires, "wiring_changes": wire_changes, "endpoints": ends, "java_existing": java_existing,
             "lines_added": added_lines, "java_changed": java_changed,
             "refactorings": found, "hints": len(hint_lines),
             "shape": methods, "shape_problems": [r for r in shaped if r["kind"] == "problem"],

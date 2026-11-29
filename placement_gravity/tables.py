@@ -916,6 +916,12 @@ def addition_rows(arm: str, chain: str, measured: dict, hosts: list[dict],
             "wiring_largest_share": (w["after"]["largest_lines"] / w["after"]["lines"])
             if w["after"]["lines"] else None,
             "problems": problems.get(unit, 0),
+            # the REST endpoints after the checkpoint and the classes handling them (PLAN.md 9 row
+            # 140); None where step 04 measured the chain before they were counted
+            "endpoints": (measured.get("endpoints") or {}).get(unit, {}).get("endpoints"),
+            "handler_classes": (len(measured["endpoints"][unit]["handlers"])
+                                if unit in (measured.get("endpoints") or {}) else None),
+            "handler_names": " ".join((measured.get("endpoints") or {}).get(unit, {}).get("handlers", [])),
         })
     return rows
 

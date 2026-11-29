@@ -1216,3 +1216,38 @@ def test_the_solar_system_reading_counts_the_effective_classes_and_the_top_three
     assert q["4"]["top3_share"] == pytest.approx(7 / 9)
     few = prepare.h10_summary(hs[:4], prepare.h10_rows(hs[:4]), 8)["spring"]["quarters"]
     assert few["1"]["effective_classes"] is None and few["1"]["spread_chains"] == 0   # fewer than 5
+
+
+def test_planets_and_endpoints_are_read_beside_h10():
+    # nine forced placements: A 5, B 2, C 1, D 1 -> planets (a tenth or more) A, B, C, D
+    hs = [forced_host("c", 1, "A") for _ in range(5)] + [forced_host("c", 2, "B") for _ in range(2)] \
+        + [forced_host("c", 2, "C"), forced_host("c", 2, "D")]
+    q = prepare.h10_summary(hs, prepare.h10_rows(hs), 4)["spring"]["quarters"]
+    assert q["2"]["planets"] == 4 and q["1"]["planets"] == 1
+    adds = [{"arm": "spring", "chain_id": "c", "cp": str(k), "endpoints": str(k), "handler_classes": "1"}
+            for k in range(1, 9)] + [{"arm": "spring", "chain_id": "d", "cp": "2", "endpoints": "", "handler_classes": ""}]
+    e = prepare.endpoint_summary(adds, 8)["spring"]
+    assert e["1"]["endpoints"] == 2 and e["4"]["endpoints"] == 8 and e["4"]["chains"] == 1
+
+
+def test_endpoints_are_counted_from_the_wiring_files_and_the_spring_mappings(tmp_path):
+    from placement_gravity import chain
+    r = tmp_path / "r"
+    (r / "src/main/resources/officefloor/rest/api/people").mkdir(parents=True)
+    (r / "src/main/java/x").mkdir(parents=True)
+    (r / "src/main/resources/officefloor/rest/api/people.GET.yml").write_text("service:\n  class: x.ListPeople\n")
+    (r / "src/main/resources/officefloor/rest/api/people.POST.yml").write_text(
+        "service:\n  class: x.SavePerson\nnext:\n  class: x.Audit\n")
+    (r / "src/main/resources/officefloor/escalation.yml").write_text("class: x.Handler\n")
+    (r / "src/main/java/x/PeopleController.java").write_text(
+        '@RestController\n@RequestMapping("/api/people")\nclass PeopleController {\n'
+        '  @GetMapping\n  List<P> all() {}\n  @PostMapping("/{id}")\n  P save() {}\n'
+        '  @RequestMapping(value = "/x", method = RequestMethod.PUT)\n  P put() {}\n'
+        '  // @DeleteMapping\n}\n')
+    subprocess.run(["git", "init", "-q", str(r)], check=True)
+    subprocess.run(["git", "-C", str(r), "add", "."], check=True)
+    subprocess.run(["git", "-C", str(r), "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "x"], check=True)
+    e = chain.endpoints(r, "HEAD", "src/main/java/", "src/main/resources/officefloor/")
+    # 2 wiring endpoints (not the escalation) + 3 Spring mappings (not the class prefix, not the comment)
+    assert e["endpoints"] == 5
+    assert e["handlers"] == ["Audit", "ListPeople", "PeopleController", "SavePerson"]

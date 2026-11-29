@@ -274,6 +274,14 @@ def h10_section(est: dict, hyp: dict, rd: dict) -> list[str]:
         L.append(f"  - the solar system (row 139), forced placements so far by the end of each quarter, per chain: "
                  f"effective classes " + ", ".join(f((q.get(t) or {}).get("effective_classes"), 2) for t in ("1", "2", "3", "4"))
                  + "; the top three classes' share " + ", ".join(pct((q.get(t) or {}).get("top3_share")) for t in ("1", "2", "3", "4")))
+        L.append("  - planets (row 140), classes holding a tenth or more of the forced placements so far, per chain: "
+                 + ", ".join(f((q.get(t) or {}).get("planets"), 2) for t in ("1", "2", "3", "4")))
+        ep = ((rd or {}).get("endpoints") or {}).get(arm) or {}
+        if ep:
+            L.append("  - REST endpoints at the end of each quarter, per chain: "
+                     + ", ".join(f((ep.get(t) or {}).get("endpoints"), 3) for t in ("1", "2", "3", "4"))
+                     + "; the classes handling them " + ", ".join(f((ep.get(t) or {}).get("handler_classes"), 3)
+                                                             for t in ("1", "2", "3", "4")))
         seeds = a.get("seeds") or []
         if seeds:
             L.append("  - the seed at each chain's end, with its share of the chain's forced placements: "
