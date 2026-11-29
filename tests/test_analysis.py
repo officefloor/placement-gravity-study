@@ -1228,6 +1228,13 @@ def test_planets_and_endpoints_are_read_beside_h10():
             for k in range(1, 9)] + [{"arm": "spring", "chain_id": "d", "cp": "2", "endpoints": "", "handler_classes": ""}]
     e = prepare.endpoint_summary(adds, 8)["spring"]
     assert e["1"]["endpoints"] == 2 and e["4"]["endpoints"] == 8 and e["4"]["chains"] == 1
+    # planets per endpoint: chain c has 4 planets by quarter 2 (cp 1-4 of 8: hs at cp 1 and 2), and
+    # 4 endpoints at cp 4; chain d has no endpoint count and is left out
+    e = prepare.endpoint_summary(adds, 8, hs)["spring"]
+    assert e["2"]["planets_per_endpoint"] == pytest.approx(4 / 4) and e["2"]["ratio_chains"] == 1
+    assert e["4"]["planets_per_endpoint"] == pytest.approx(4 / 8)
+    # fewer than 5 forced placements: no ratio
+    assert prepare.endpoint_summary(adds, 8, hs[:4])["spring"]["2"]["planets_per_endpoint"] is None
 
 
 def test_endpoints_are_counted_from_the_wiring_files_and_the_spring_mappings(tmp_path):

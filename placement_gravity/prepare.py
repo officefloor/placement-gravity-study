@@ -225,11 +225,27 @@ SPREAD_MIN = 5
 PLANET_SHARE = 0.10
 
 
-def endpoint_summary(additions: list[dict], checkpoints: int) -> dict:
+def endpoint_summary(additions: list[dict], checkpoints: int, host_rows: list[dict] | None = None) -> dict:
     """Beside H10 (PLAN.md §5, 9 row 140): per arm and quarter of the stream, over the chains, the
     mean number of REST endpoints at the quarter's last checkpoint and of the classes handling them
     (Spring: the classes holding the mappings; OfficeFloor: every class its endpoints' wiring
-    names). Empty where step 04 did not count them."""
+    names); and **planets per endpoint**, each chain's planets (classes holding a tenth or more of
+    its forced placements so far) over its own endpoints at the quarter's end, averaged over the
+    chains with at least SPREAD_MIN forced placements and one endpoint by then. Empty where step 04
+    did not count the endpoints."""
+    forced: dict[str, list[dict]] = {}
+    for h in host_rows or []:
+        if not truth(h.get("replacement")) and num(h.get("choice_class")) == 0:
+            forced.setdefault(h["chain_id"], []).append(h)
+
+    def planets(chain_id: str, q: int) -> int | None:
+        n: dict[str, int] = {}
+        for h in forced.get(chain_id, []):
+            if quarter(int(h["cp"]), checkpoints) <= q:
+                n[h["type"]] = n.get(h["type"], 0) + 1
+        t = sum(n.values())
+        return None if t < SPREAD_MIN else sum(1 for v in n.values() if v / t >= PLANET_SHARE)
+
     out: dict[str, dict] = {}
     rows = [a for a in additions if a.get("endpoints") not in (None, "")]
     for arm in sorted({a["arm"] for a in rows}):
@@ -242,7 +258,14 @@ def endpoint_summary(additions: list[dict], checkpoints: int) -> dict:
                         last[a["chain_id"]] = a
             xs = list(last.values())
             mean = lambda k: (sum(float(x[k]) for x in xs) / len(xs)) if xs else None
-            qs[str(q)] = {"endpoints": mean("endpoints"), "handler_classes": mean("handler_classes"), "chains": len(xs)}
+            ratios = []
+            for x in xs:
+                p_ = planets(x["chain_id"], q)
+                if p_ is not None and float(x["endpoints"]) >= 1:
+                    ratios.append(p_ / float(x["endpoints"]))
+            qs[str(q)] = {"endpoints": mean("endpoints"), "handler_classes": mean("handler_classes"), "chains": len(xs),
+                          "planets_per_endpoint": (sum(ratios) / len(ratios)) if ratios else None,
+                          "ratio_chains": len(ratios)}
         out[arm] = qs
     return out
 
@@ -1580,7 +1603,7 @@ def prepare(analysis: dict, streamed: dict, measured_root: Path | None = None,
         "h5_within_across": h5_within_across(surfaced, len(streamed)) if surfaced else {},
         "edit_addition": edit_addition(h2),
         "long_classes": long_classes(h2),
-        "endpoints": {} if past else endpoint_summary(additions, len(streamed))}, indent=1) + "\n")
+        "endpoints": {} if past else endpoint_summary(additions, len(streamed), hosts)}, indent=1) + "\n")
     (out / "spec.json").write_text(json.dumps(spec, indent=1) + "\n")
     (out / "conditions.json").write_text(json.dumps(conditions, indent=1) + "\n")
     return out

@@ -281,7 +281,9 @@ def h10_section(est: dict, hyp: dict, rd: dict) -> list[str]:
             L.append("  - REST endpoints at the end of each quarter, per chain: "
                      + ", ".join(f((ep.get(t) or {}).get("endpoints"), 3) for t in ("1", "2", "3", "4"))
                      + "; the classes handling them " + ", ".join(f((ep.get(t) or {}).get("handler_classes"), 3)
-                                                             for t in ("1", "2", "3", "4")))
+                                                             for t in ("1", "2", "3", "4"))
+                     + "; planets per endpoint, per chain " + ", ".join(f((ep.get(t) or {}).get("planets_per_endpoint"), 2)
+                                                                       for t in ("1", "2", "3", "4")))
         seeds = a.get("seeds") or []
         if seeds:
             L.append("  - the seed at each chain's end, with its share of the chain's forced placements: "
