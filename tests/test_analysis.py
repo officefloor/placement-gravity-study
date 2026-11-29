@@ -1250,11 +1250,48 @@ def test_endpoints_are_counted_from_the_wiring_files_and_the_spring_mappings(tmp
         '@RestController\n@RequestMapping("/api/people")\nclass PeopleController {\n'
         '  @GetMapping\n  List<P> all() {}\n  @PostMapping("/{id}")\n  P save() {}\n'
         '  @RequestMapping(value = "/x", method = RequestMethod.PUT)\n  P put() {}\n'
-        '  // @DeleteMapping\n}\n')
+        '  // @DeleteMapping\n'
+        '  @RequestMapping(value = "/")\n  @ResponseBody\n  public void root() {}\n}\n')
+    (r / "src/main/java/x/Root.java").write_text(
+        '@Controller\n@RequestMapping("/")\n/** doc */\npublic class Root {\n}\n')
     subprocess.run(["git", "init", "-q", str(r)], check=True)
     subprocess.run(["git", "-C", str(r), "add", "."], check=True)
     subprocess.run(["git", "-C", str(r), "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "x"], check=True)
     e = chain.endpoints(r, "HEAD", "src/main/java/", "src/main/resources/officefloor/")
-    # 2 wiring endpoints (not the escalation) + 3 Spring mappings (not the class prefix, not the comment)
-    assert e["endpoints"] == 5
+    # 2 wiring endpoints (not the escalation) + 4 Spring mappings (not a class's prefix, not the
+    # comment; a method's @RequestMapping without a method counts)
+    assert e["endpoints"] == 6
     assert e["handlers"] == ["Audit", "ListPeople", "PeopleController", "SavePerson"]
+
+
+def test_spring_endpoints_are_counted_from_an_openapi_document_and_its_implementing_controllers(tmp_path):
+    from placement_gravity import chain
+    r = tmp_path / "r"
+    (r / "src/main/resources").mkdir(parents=True)
+    (r / "src/main/java/x").mkdir(parents=True)
+    (r / "src/main/resources/openapi.yml").write_text(
+        "openapi: 3.0.1\npaths:\n  /owners:\n    get:\n      tags: [owners]\n    post:\n      tags: [owners]\n"
+        "  /pet-types:\n    get:\n      tags: [pet-types]\n    parameters: []\n"
+        "  /visits:\n    get:\n      tags: [visits]\n")
+    (r / "src/main/resources/application.yml").write_text("server:\n  port: 8080\n")
+    (r / "src/main/java/x/OwnerController.java").write_text("public class OwnerController implements OwnersApi {}\n")
+    (r / "src/main/java/x/PetTypeController.java").write_text("public class PetTypeController implements PetTypesApi {}\n")
+    (r / "src/main/java/x/Other.java").write_text("public class Other implements Runnable {}\n")
+    subprocess.run(["git", "init", "-q", str(r)], check=True)
+    subprocess.run(["git", "-C", str(r), "add", "."], check=True)
+    subprocess.run(["git", "-C", str(r), "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "x"], check=True)
+    e = chain.endpoints(r, "HEAD", "src/main/java/", "src/main/resources/officefloor/")
+    # three operations served; ``parameters`` is not one, and /visits has no implementing class
+    assert e["endpoints"] == 3
+    assert e["handlers"] == ["OwnerController", "PetTypeController"]
+    assert chain.api_interface("pet-types") == "PetTypesApi" and chain.api_interface("owners") == "OwnersApi"
+
+
+def test_spring_mappings_skip_a_class_prefix_and_read_arguments_over_several_lines():
+    from placement_gravity import chain
+    text = ('@RestController\n@RequestMapping("/api")\n@CrossOrigin(exposedHeaders = "errors, content-type")\n'
+            'public class A implements OwnersApi {\n'
+            '  @RequestMapping(value = "/x",\n      method = RequestMethod.GET)\n  public P x() {}\n'
+            '  /* @GetMapping */\n  String s = "@PostMapping";\n'
+            '  @PreAuthorize("hasRole(\'A\')")\n  @PostMapping(path = "/y",\n   consumes = "a(b)")\n  P y() {}\n}\n')
+    assert chain.spring_mappings(text) == 2

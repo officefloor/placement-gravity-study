@@ -178,19 +178,102 @@ def wired_types(repo: Path, rev: str, root: str = WIRING) -> set[str]:
 
 #: An OfficeFloor endpoint is a wiring file under ``rest/`` named for its path and HTTP method.
 ENDPOINT_FILE = re.compile(r"\.(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\.ya?ml$")
-#: A Spring endpoint is a method with a request mapping; ``@RequestMapping`` counts only where it
-#: names its method (on a class it only gives the path's prefix).
-SPRING_MAPPING = re.compile(r"@(Get|Post|Put|Delete|Patch)Mapping\b|@RequestMapping\b.*\bmethod\b")
+#: A Spring endpoint is a method with a request mapping; ``@RequestMapping`` on a class only gives
+#: the path's prefix and is not one.
+SPRING_MAPPING = re.compile(r"@(Get|Post|Put|Delete|Patch|Request)Mapping\b")
+TYPE_DECLARATION = re.compile(r"(class|interface|record|enum)\s+\w+")
+
+
+def spring_mappings(text: str) -> int:
+    """The method mappings in one Java file: each mapping annotation whose next declaration (past
+    the annotation's own arguments, other annotations and comments) is not a type's."""
+    code = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
+    code = re.sub(r"//[^\n]*", "", code)
+    code = re.sub(r'"(?:\\.|[^"\\])*"', '""', code)          # strings cannot hide a brace or an @
+
+    def skip(k: int) -> int:
+        """Past whitespace and annotations, with their bracketed arguments, from k."""
+        while True:
+            while k < len(code) and code[k].isspace():
+                k += 1
+            m = re.match(r"@\s*[\w.]+", code[k:])
+            if not m or code[k:].startswith("@interface"):
+                return k
+            k += m.end()
+            while k < len(code) and code[k].isspace():
+                k += 1
+            if k < len(code) and code[k] == "(":
+                depth = 0
+                while k < len(code):
+                    depth += {"(": 1, ")": -1}.get(code[k], 0)
+                    k += 1
+                    if depth == 0:
+                        break
+
+    n = 0
+    for m in SPRING_MAPPING.finditer(code):
+        k = skip(m.start())
+        n += not TYPE_DECLARATION.match(re.sub(r"^((public|protected|private|abstract|final|static|sealed)\s+)*", "",
+                                               code[k:k + 200]))
+    return n
+
+
+OPENAPI_METHODS = ("get", "put", "post", "delete", "patch", "head", "options")
+
+
+def api_interface(tag: str) -> str:
+    """The interface openapi-generator names for an operation's first tag: ``owners`` ->
+    ``OwnersApi``, ``pet-types`` -> ``PetTypesApi``."""
+    return "".join(p[:1].upper() + p[1:] for p in re.split(r"[^A-Za-z0-9]+", tag) if p) + "Api"
 
 
 def endpoints(repo: Path, rev: str, java_src: str, root: str = WIRING) -> dict:
     """The REST endpoints at rev (PLAN.md 9 row 140): their number and the classes that handle them.
     OfficeFloor: each wiring file under ``rest/`` named ``<path>.<METHOD>.yml``, handled by the
-    classes its ``class:`` entries name. Spring: each method annotation ``@GetMapping`` ...
-    ``@PatchMapping`` or ``@RequestMapping`` naming a method, in the production Java, handled by the
-    class of its file. Mappings declared outside the production source (a generated OpenAPI
-    interface, as petclinic's Spring arm has) are not seen."""
+    classes its ``class:`` entries name. Spring, as a Spring application declares them, both ways:
+    each method annotation ``@GetMapping`` ... ``@PatchMapping``, or ``@RequestMapping`` naming a
+    method, in the production Java, handled by the class of its file; and each operation (path and
+    method) of an OpenAPI document among the production resources (a YAML or JSON file declaring
+    ``openapi:`` or ``swagger:``) whose generated interface (``<Tag>Api``, its first tag) a class
+    implements, handled by that class. An operation no class implements is not counted: it is
+    documentation (OfficeFloor's document repeats the endpoints its wiring declares)."""
+    import yaml
     n, handlers = 0, set()
+    resources = str(Path(java_src.rstrip("/")).parent / "resources")
+    api_tags: list[str] = []
+    for f in git(repo, "ls-tree", "-r", "--name-only", rev, "--", resources).splitlines():
+        if not f.endswith((".yml", ".yaml", ".json")) or "/officefloor/" in f:
+            continue
+        text = git(repo, "show", f"{rev}:{f}")
+        if not re.search(r'^\s*"?(openapi|swagger)"?\s*:', text, re.M):
+            continue
+        try:
+            doc = yaml.safe_load(text) or {}
+        except yaml.YAMLError:
+            continue
+        if not isinstance(doc, dict) or not ("openapi" in doc or "swagger" in doc):
+            continue
+        for ops in (doc.get("paths") or {}).values():
+            for m, op in (ops or {}).items() if isinstance(ops, dict) else []:
+                if m.lower() in OPENAPI_METHODS:
+                    tags = (op or {}).get("tags") or ["default"]
+                    api_tags.append(api_interface(str(tags[0])))
+    if api_tags:
+        # an operation is served only where a class implements its generated interface; a document
+        # no class implements (OfficeFloor's, which documents the endpoints its wiring declares)
+        # adds none
+        impl = subprocess.run(["git", "-C", str(repo), "grep", "-n", "-E", r"implements\b", rev, "--", java_src],
+                              capture_output=True, text=True).stdout
+        served: dict[str, set[str]] = {}
+        for line in impl.splitlines():
+            parts = line.split(":", 3)
+            if len(parts) == 4 and parts[1].endswith(".java"):
+                for api in re.findall(r"\b(\w+Api)\b", parts[3].split("implements", 1)[-1]):
+                    served.setdefault(api, set()).add(Path(parts[1]).stem)
+        for api in api_tags:
+            if api in served:
+                n += 1
+                handlers |= served[api]
     for f in git(repo, "ls-tree", "-r", "--name-only", rev, "--", root.rstrip("/") + "/rest").splitlines():
         if ENDPOINT_FILE.search(f):
             n += 1
@@ -198,14 +281,16 @@ def endpoints(repo: Path, rev: str, java_src: str, root: str = WIRING) -> dict:
                 m = re.match(r"\s*class:\s*([\w.$]+)", line.split("#", 1)[0])
                 if m:
                     handlers.add(m.group(1).split(".")[-1].split("$")[-1])
-    found = subprocess.run(["git", "-C", str(repo), "grep", "-n", "-E",
+    found = subprocess.run(["git", "-C", str(repo), "grep", "-l", "-E",
                             r"@(Get|Post|Put|Delete|Patch|Request)Mapping", rev, "--", java_src],
                            capture_output=True, text=True).stdout
     for line in found.splitlines():
-        parts = line.split(":", 3)                 # rev:path:line:text
-        if len(parts) == 4 and parts[1].endswith(".java") and SPRING_MAPPING.search(parts[3].split("//", 1)[0]):
-            n += 1
-            handlers.add(Path(parts[1]).stem)
+        path = line.split(":", 1)[-1]               # rev:path
+        if path.endswith(".java"):
+            k = spring_mappings(git(repo, "show", f"{rev}:{path}"))
+            if k:
+                n += k
+                handlers.add(Path(path).stem)
     return {"endpoints": n, "handlers": sorted(handlers)}
 
 
